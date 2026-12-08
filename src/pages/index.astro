@@ -6,6 +6,7 @@ import GaugeScreens from '../components/GaugeScreens.astro';
 import RobotRenders from '../components/RobotRenders.astro';
 import PcbBoard from '../components/PcbBoard.astro';
 import { layers } from '../data/layers';
+import BenchSketch from '../components/BenchSketch.astro';
 
 /* What Keith does at each layer — one line each, shown on the hero stack. */
 const layerLines = {
@@ -186,6 +187,7 @@ const roles = [
       <p class="hero__text hero__key">
         Every build below is drawn as a stack of these five layers, filled in where I did the work.
       </p>
+      <BenchSketch />
     </div>
 
     <ol class="stack" aria-label="The layers I work across, from the screen down">
