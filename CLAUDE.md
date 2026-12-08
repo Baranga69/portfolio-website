@@ -145,7 +145,10 @@ real physical order, which is what licenses drawing them as a stack.
   BMS + USB-C charger. Body (from Keith's CAD renders, 2026-12-08):
   Ripsaw-style hull, roof rack, camera dome, four-light bar, printed grouser
   track links pinned together, drive sprocket, road wheels on sprung swing
-  arms. Which CAD tool made the renders is not confirmed — do not name one.
+  arms. **Road-wheel suspension** (Keith, 2026-12-08): after trying 3D-printing
+  filament, metal rods and matchsticks, it is made from pen springs and nails.
+  Which part each material played (spring vs pivot) and why the earlier tries
+  failed is not yet confirmed — do not invent it. Which CAD tool made the renders is not confirmed — do not name one.
   Wiring diagram published at `public/robot-wiring-v3.pdf` (identical to the
   repo's `hardware/wiring_v3.pdf`).
 - **Mazda Verisa parts**: coolant reservoir cap, washer tank cap, right-hand
