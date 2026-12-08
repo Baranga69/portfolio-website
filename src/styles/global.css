@@ -293,6 +293,12 @@ a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
   }
   .bench .dot { animation: arrive 400ms ease-out backwards; animation-delay: calc(var(--d) + var(--k) * 12ms); }
 }
+/* Easter egg: once the sketch is finished, the printer's spool turns slowly. */
+.bench .spool { transform-box: view-box; transform-origin: 514px 80px; }
+@media (prefers-reduced-motion: no-preference) {
+  .bench .spool { animation: spool 40s linear 6s infinite; }
+}
+@keyframes spool { to { transform: rotate(-360deg); } }
 @keyframes sketch { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes fill-in { from { fill-opacity: 0; } }
 
