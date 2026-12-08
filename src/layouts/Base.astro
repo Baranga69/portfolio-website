@@ -22,9 +22,30 @@ const { title, description } = Astro.props;
     <meta property="og:description" content={description} />
 
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <!-- Before first paint: opt in to the glyph arrival animation, so glyphs
+         never flash filled and then empty. Skipped under reduced motion. -->
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('js-anim');
+      }
+    </script>
   </head>
   <body>
     <a class="skip" href="#work">Skip to work</a>
     <slot />
+    <script>
+      // Light up each build's stack glyph once its build is properly in view.
+      if (document.documentElement.classList.contains('js-anim')) {
+        const seen = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-live');
+              seen.unobserve(e.target);
+            }
+          }
+        }, { rootMargin: '0px 0px -25% 0px', threshold: 1 });
+        document.querySelectorAll('.glyph').forEach((g) => seen.observe(g));
+      }
+    </script>
   </body>
 </html>
