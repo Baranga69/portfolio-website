@@ -178,9 +178,9 @@ real physical order, which is what licenses drawing them as a stack.
   confirmed (2026-12-08) R4 is the 0 Ω termination link and the optocoupler
   input is the **dash dimmer**. The still is his photo of the assembled v1
   board in its PCBWay panel (`src/assets/pcb/photo.jpg`).
-  **Version 2 in the works (Keith, 2026-12-08):** more vehicle protocols than
-  just CAN (which ones not yet stated — do not name any), 24 V truck support,
-  six analog inputs, likely six layers.
+  **Version 2 in the works (Keith, 2026-12-08):** K-line and OBD-II (the most
+  widespread target) alongside CAN, 24 V truck support, six analog inputs,
+  likely six layers.
 - **Tracked robot ("Ripsaw")** — verified from `Baranga69/robot-controller`
   (private) on 2026-12-08. Android app (Kotlin, Compose) builds its controls
   from a manifest the robot sends; BLE primary link (GATT, newline-delimited
@@ -192,8 +192,13 @@ real physical order, which is what licenses drawing them as a stack.
   (logic) and 6 V (MG90S bucket/claw servos); duty capped from pack voltage
   for 6 V N20s on 8.4 V. **Per HANDOFF.md (2026-11-23) nothing had run on the
   real robot yet** — the site claims tests against a simulated robot only. Arm,
-  bucket and claw are not fitted yet. Power: 2S2P pack of 4× 13350 cells with
-  BMS + USB-C charger. Body (from Keith's CAD renders, 2026-12-08):
+  bucket and claw are not fitted yet. Covers are held on the shell tub with
+  magnets. Power: Keith's own **battery pack**, its own build on the site —
+  he has salvaged 1,000+ 13350 cells from disposable vapes; four are wired
+  2S2P with a balance board and a USB-C charging board (boards sourced, the
+  build his), in a housing he designed and printed with the cells in a 2×2
+  grid and a magnet-retained front plate. Do not claim cell testing or
+  capacity figures he has not given. Body (from Keith's CAD renders, 2026-12-08):
   Ripsaw-style hull, roof rack, camera dome, four-light bar, printed grouser
   track links pinned together, drive sprocket, road wheels on sprung swing
   arms. **Road-wheel suspension** (Keith, 2026-12-08): after trying 3D-printing
