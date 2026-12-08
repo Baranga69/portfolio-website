@@ -1,7 +1,8 @@
 ---
-/* Six of the display's 25 screens. These are renders from the simulator, which
-   runs the same C code as the board, so they are the real screens rather than
-   mockups. Shown as discs because the panel is round. */
+/* Six of the display's 25 screens as stills, and on request the real thing:
+   the display's own C UI (LVGL), compiled to WebAssembly from gauge-display by
+   scripts/gauge-wasm/build.sh, running in the page. Nothing below the stills
+   downloads until "Run the gauge" is pressed (~330 KB gzipped). */
 import { Image } from 'astro:assets';
 import gauges from '../assets/gauge/00_gauges.png';
 import boost from '../assets/gauge/05_boost.png';
@@ -18,13 +19,155 @@ const screens = [
   { src: nav, alt: 'Navigation screen: turn right in 610 metres' },
   { src: gforce, alt: 'G-force screen: braking at 1.13 g' },
 ];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const wasm = `${base}gauge/gauge.wasm`;
 ---
 
-<figure class="screens">
-  <ul class="screens__grid">
+<figure class="screens" data-gauge>
+  <ul class="screens__grid" data-gauge-stills>
     {screens.map((s) => (
       <li><Image src={s.src} alt={s.alt} width={240} height={240} format="webp" quality={82} loading="lazy" /></li>
     ))}
   </ul>
-  <figcaption>Six of the 25 screens, rendered by the simulator from the same code that runs on the board.</figcaption>
+
+  <div class="live" data-gauge-live hidden>
+    <canvas class="live__screen" width="466" height="466" tabindex="0"
+      aria-label="The gauge's display, running its real firmware UI. Swipe, drag or use the arrow keys to change screens."></canvas>
+    <div class="live__bar">
+      <button type="button" class="live__btn" data-prev aria-label="Previous screen">Previous</button>
+      <span class="live__name" data-name aria-live="polite"></span>
+      <button type="button" class="live__btn" data-next aria-label="Next screen">Next</button>
+    </div>
+    <div class="live__bar">
+      <button type="button" class="live__btn live__btn--wide" data-drive>Take it for a demo drive</button>
+    </div>
+    <p class="live__caption" data-caption aria-live="polite"></p>
+  </div>
+
+  <button type="button" class="screens__run" data-gauge-run data-wasm={wasm} hidden>Run the real gauge here</button>
+  <figcaption data-gauge-caption>Six of the 25 screens, rendered by the simulator from the same code that runs on the board.</figcaption>
 </figure>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-gauge]');
+  const run = root?.querySelector<HTMLButtonElement>('[data-gauge-run]');
+
+  const NAMES: Record<string, string> = {
+    gauges: 'Main gauges', splash: 'Logo intro', coolant: 'Coolant', oil_temp: 'Oil temperature',
+    needle_oil: 'Oil pressure', boost: 'Boost', needle_twin: 'AFR and battery', music: 'Music',
+    nav: 'Navigation', warning: 'Low oil pressure warning', gforce: 'G-force', horizon: 'Inclinometer',
+    clock: 'Clock', shift_light: 'Shift light', warm_up: 'Warm-up', knock: 'Knock monitor',
+    peak_hold: 'Session peaks', engine_off: 'Drive summary', compass: 'Compass', volume: 'Volume',
+    call: 'Incoming call', speed_cam: 'Speed camera', boot: 'Boot self-test', night: 'Night', status: 'Connection status',
+  };
+
+  async function start() {
+    if (!root || !run) return;
+    run.disabled = true;
+    run.textContent = 'Starting the gauge…';
+    const t0 = performance.now();
+    let mem: WebAssembly.Memory;
+    const view = () => new DataView(mem.buffer);
+    // The few WASI calls the C library makes; there is no file system here.
+    const wasi: Record<string, (...a: number[]) => number> = {
+      clock_time_get: (_id, _p, out) => { view().setBigUint64(out, BigInt(Date.now()) * 1000000n, true); return 0; },
+      fd_write: (_fd, _iovs, _n, written) => { view().setUint32(written, 0, true); return 0; },
+      fd_prestat_get: () => 8,
+      proc_exit: () => { throw new Error('gauge exited'); },
+    };
+    const imports = {
+      wasi_snapshot_preview1: new Proxy(wasi, { get: (o, k: string) => o[k] ?? (() => 52) }),
+      env: { now: () => Math.floor(performance.now() - t0) >>> 0 },
+    };
+    const response = fetch(run.dataset.wasm!);
+    const { instance } = await (WebAssembly.instantiateStreaming
+      ? WebAssembly.instantiateStreaming(response, imports).catch(async () =>
+          WebAssembly.instantiate(await (await fetch(run.dataset.wasm!)).arrayBuffer(), imports))
+      : WebAssembly.instantiate(await (await response).arrayBuffer(), imports));
+    const e = instance.exports as Record<string, any>;
+    mem = e.memory;
+    e._initialize?.();
+    e.gauge_init();
+
+    const live = root.querySelector<HTMLElement>('[data-gauge-live]')!;
+    const canvas = live.querySelector('canvas')!;
+    const ctx = canvas.getContext('2d')!;
+    const image = ctx.createImageData(466, 466);
+    const rgba = new Uint32Array(image.data.buffer);
+    const count = e.gauge_screen_count();
+    const str = (p: number) => {
+      const b = new Uint8Array(mem.buffer, p);
+      let s = '';
+      for (let i = 0; b[i]; i++) s += String.fromCharCode(b[i]);
+      return s;
+    };
+    const nameEl = live.querySelector<HTMLElement>('[data-name]')!;
+    const captionEl = live.querySelector<HTMLElement>('[data-caption]')!;
+    let shown = -1;
+    let step = -2;
+
+    const go = (delta: number) => {
+      const next = (e.gauge_screen_current() + delta + count) % count;
+      e.gauge_show(next);
+      captionEl.textContent = '';
+    };
+    live.querySelector('[data-prev]')!.addEventListener('click', () => go(-1));
+    live.querySelector('[data-next]')!.addEventListener('click', () => go(1));
+    live.querySelector('[data-drive]')!.addEventListener('click', () => e.gauge_journey_start());
+    canvas.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowLeft') { go(-1); ev.preventDefault(); }
+      if (ev.key === 'ArrowRight') { go(1); ev.preventDefault(); }
+    });
+    let downX: number | null = null;
+    canvas.addEventListener('pointerdown', (ev) => { downX = ev.clientX; canvas.setPointerCapture(ev.pointerId); });
+    canvas.addEventListener('pointerup', (ev) => {
+      if (downX === null) return;
+      const dx = ev.clientX - downX;
+      downX = null;
+      if (Math.abs(dx) > 30) go(dx < 0 ? 1 : -1);
+    });
+
+    root.querySelector<HTMLElement>('[data-gauge-stills]')!.hidden = true;
+    root.querySelector<HTMLElement>('[data-gauge-caption]')!.textContent =
+      'The display\'s own firmware UI, compiled to WebAssembly and running in this page. Engine data here is the simulator\'s, as on the bench.';
+    run.hidden = true;
+    live.hidden = false;
+
+    const frame = () => {
+      e.gauge_run();
+      if (e.gauge_take_frame()) {
+        const px = new Uint16Array(mem.buffer, e.gauge_frame(), 466 * 466);
+        for (let i = 0; i < px.length; i++) {
+          const v = px[i];
+          const r = ((v >> 11) & 31) * 255 / 31, g = ((v >> 5) & 63) * 255 / 63, b = (v & 31) * 255 / 31;
+          rgba[i] = 0xff000000 | (b << 16) | (g << 8) | r;
+        }
+        ctx.putImageData(image, 0, 0);
+      }
+      const cur = e.gauge_screen_current();
+      if (cur !== shown) {
+        shown = cur;
+        const id = str(e.gauge_screen_name(cur));
+        nameEl.textContent = `${NAMES[id] ?? id}, ${cur + 1} of ${count}`;
+      }
+      const s = e.gauge_journey_step();
+      if (s !== step) {
+        step = s;
+        captionEl.textContent = s >= 0 ? str(e.gauge_journey_caption(s)) : '';
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    canvas.focus({ preventScroll: true });
+  }
+
+  if (run && typeof WebAssembly === 'object') {
+    run.hidden = false;
+    run.addEventListener('click', () => {
+      start().catch(() => {
+        run.disabled = false;
+        run.textContent = 'The gauge did not start. Try again';
+      });
+    });
+  }
+</script>

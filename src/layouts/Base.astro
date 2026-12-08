@@ -4,7 +4,10 @@ import '../styles/global.css';
    The latin slice of Archivo's wdth build, from @fontsource-variable/archivo. */
 import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 
-const { title, description } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const pageUrl = new URL(base, Astro.site).href;
+const ogImage = new URL(`${base}og.png`, Astro.site).href;
 ---
 
 <!doctype html>
@@ -14,12 +17,21 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#ECEEEA" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ECEEEA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)" />
+    {noindex && <meta name="robots" content="noindex" />}
 
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={pageUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Keith Baranga: Android apps, and the hardware they talk to. A line sketch of his workbench." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
 
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <!-- Before first paint: opt in to the glyph arrival animation, so glyphs

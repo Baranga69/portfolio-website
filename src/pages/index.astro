@@ -5,6 +5,7 @@ import Project from '../components/Project.astro';
 import GaugeScreens from '../components/GaugeScreens.astro';
 import RobotRenders from '../components/RobotRenders.astro';
 import PcbBoard from '../components/PcbBoard.astro';
+import TappiFlow from '../components/TappiFlow.astro';
 import { layers } from '../data/layers';
 import BenchSketch from '../components/BenchSketch.astro';
 
@@ -60,6 +61,7 @@ const projects = [
     href: 'https://play.google.com/store/apps/details?id=app.tappi.aicontactmanager',
     hrefLabel: 'Play Store listing',
     status: 'at Tappi',
+    drawing: 'tappi',
     summary:
       'A caller ID and expense manager for small businesses: who is calling, and what the money did. Built from the ground up; around ten thousand installs, two thousand of them opening it on any given day.',
     layers: {
@@ -115,12 +117,12 @@ const projects = [
     stack: ['Flutter', 'FastAPI', 'PostgreSQL', 'SQLAlchemy', 'Next.js', 'wiktextract'],
   },
   {
-    id: 'verisa',
-    title: 'Mazda Verisa parts',
+    id: 'parts',
+    title: 'Printed replacement parts',
     summary:
-      'Replacement parts for a Mazda Verisa where buying the original is not worth it or not possible.',
+      'Parts that are cheaper or quicker to print than to buy, or that cannot be bought at all, for cars and for the house.',
     layers: {
-      body: 'Coolant reservoir cap, washer tank cap and the right-hand door sail garnish, modelled in Fusion 360 for printing. The garnish starts from the surviving left-hand part, measured and mirrored.',
+      body: 'For cars: coolant reservoir and washer tank caps, a fuel cap release trigger, and a door sail garnish for a Mazda Verisa, modelled from the surviving left-hand part and mirrored. For the house: replacement caps for appliances and containers, and wall hooks. Measure, model, print, fit, and adjust until it does.',
     },
     stack: ['Fusion 360', 'Bambu Lab A1'],
   },
@@ -184,6 +186,11 @@ const roles = [
         the stack: the firmware, the board and the printed parts that hold it together.
         Hardware goes out under Commerin, my engineering brand.
       </p>
+      <p class="hero__cta">
+        <strong>Open to remote Android roles</strong>, including teams building connected
+        hardware and cars. <a href={`${base}keith-baranga-cv.pdf`}>Download my CV (PDF)</a> or
+        email <a href="mailto:keithbaranga40@gmail.com">keithbaranga40@gmail.com</a>.
+      </p>
       <p class="hero__text hero__key">
         Every build below is drawn as a stack of these five layers, filled in where I did the work.
       </p>
@@ -216,6 +223,7 @@ const roles = [
           {p.drawing === 'gauge' && <GaugeScreens />}
           {p.drawing === 'robot' && <RobotRenders />}
           {p.drawing === 'pcb' && <PcbBoard />}
+          {p.drawing === 'tappi' && <TappiFlow />}
         </Project>
       ))}
     </section>
@@ -263,7 +271,9 @@ const roles = [
       </p>
       <p class="colophon__small">
         Set in Archivo, with width doing the work weight usually does. Built with Astro;
-        no JavaScript until you ask for the 3D board, because a page about offline-first software should load on a bad network.
+        almost no JavaScript until you ask for the 3D board or the live gauge, because a page about
+        offline-first software should load on a bad network. In dark mode it switches to night
+        colours, the way the gauge dims with the dashboard.
       </p>
     </footer>
   </main>
