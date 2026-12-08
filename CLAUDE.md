@@ -222,8 +222,11 @@ real physical order, which is what licenses drawing them as a stack.
   slid off. Why metal rods failed is not stated — do not invent it. Which CAD tool made the renders is not confirmed — do not name one.
   Wiring diagram published at `public/robot-wiring-v3.pdf` (identical to the
   repo's `hardware/wiring_v3.pdf`).
-- **Mazda Verisa parts**: coolant reservoir cap, washer tank cap, right-hand
-  door sail garnish mirrored from the left, modelled in Fusion 360 for the A1.
+- **Printed replacement parts** (generalised from "Mazda Verisa parts" at
+  Keith's request, 2026-12-08): cars — coolant reservoir and washer tank caps,
+  a fuel cap release trigger, the Verisa's right-hand door sail garnish
+  mirrored from the left; house — replacement caps for appliances and
+  containers, wall hooks. Not confined to automotive work.
 - **Commerin** is Keith's engineering/electronics brand (Commerin Limited).
 - **TelematicsApp-Android** — a fork of Damoov's open-source Zenroad app, NOT
   Keith's own work. Never present it as his.
