@@ -132,7 +132,9 @@ real physical order, which is what licenses drawing them as a stack.
   `docs/screens/` in that repo.
 - **Gauge carrier board** — Keith's first PCB (Keith, 2026-12-08). 46 mm round,
   4-layer, fits behind the gauge on its three brass standoffs. Version 1 did
-  everything he designed it to do; two weeks from no PCB experience; bring-up
+  everything he designed it to do with **no bodge wires or rework** (Keith,
+  2026-12-08; he only soldered on the header and pins to the display); two
+  weeks from no PCB experience; bring-up
   tests and checklist done, passing data on the bench; not yet in the car.
   From the schematic + BOM (`ESP32-Auto-PCB_v36`): 12 V in through a 1812L110
   resettable fuse, SMBJ24CA TVS, SS34 Schottky (reverse polarity); LMR16010
@@ -195,14 +197,13 @@ real physical order, which is what licenses drawing them as a stack.
 
 ## Open tasks
 
-1. Whether any rework or bodge wires were needed on carrier board version 1.
-2. **Robot first drive**: once it has run on the hardware, say so; until then
+1. **Robot first drive**: once it has run on the hardware, say so; until then
    the site claims only simulated-robot testing.
-3. **Photos/video** of the gauge in hand, the daughterboard and the built robot
+2. **Photos/video** of the gauge in hand, the daughterboard and the built robot
    (the robot currently shows CAD renders).
-4. Whether to make `gauge-display` / `robot-controller` public so they can be
+3. Whether to make `gauge-display` / `robot-controller` public so they can be
    linked.
-5. **Kamusi case study** (noun classes, Bantu morphology in the schema). Ask first.
+4. **Kamusi case study** (noun classes, Bantu morphology in the schema). Ask first.
 
 ## Working style
 
