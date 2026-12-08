@@ -39,8 +39,9 @@ real physical order, which is what licenses drawing them as a stack.
   metadata. No all-caps labels, no monospace, no middle-dot meta strings, no
   `→` on links.
 - **Gauge visuals are real renders** (`GaugeScreens`, from the simulator, which
-  runs the board's code), shown as discs. `RobotDrawing` is a line-art
-  stand-in until Keith sends photos; its caption says so.
+  runs the board's code), shown as discs. **Robot visuals are Keith's CAD
+  renders** (`RobotRenders`, sent 2026-12-08, in `src/assets/robot/`), kept on
+  their own dark ground; the caption says photos of the build are to follow.
 - **Performance is part of the brief:** zero client-side JS, one 90KB font (from @fontsource-variable/archivo@5.3.1, installed by the `prebuild` script so the lockfile stays untouched).
 
 ## Facts — get these right
@@ -140,8 +141,13 @@ real physical order, which is what licenses drawing them as a stack.
   (logic) and 6 V (MG90S bucket/claw servos); duty capped from pack voltage
   for 6 V N20s on 8.4 V. **Per HANDOFF.md (2026-11-23) nothing had run on the
   real robot yet** — the site claims tests against a simulated robot only. Arm,
-  bucket and claw are not fitted yet. Wiring diagram is published at
-  `public/robot-wiring-v3.svg` (copied from `hardware/wiring_v3.svg`).
+  bucket and claw are not fitted yet. Power: 2S2P pack of 4× 13350 cells with
+  BMS + USB-C charger. Body (from Keith's CAD renders, 2026-12-08):
+  Ripsaw-style hull, roof rack, camera dome, four-light bar, printed grouser
+  track links pinned together, drive sprocket, road wheels on sprung swing
+  arms. Which CAD tool made the renders is not confirmed — do not name one.
+  Wiring diagram published at `public/robot-wiring-v3.pdf` (identical to the
+  repo's `hardware/wiring_v3.pdf`).
 - **Mazda Verisa parts**: coolant reservoir cap, washer tank cap, right-hand
   door sail garnish mirrored from the left, modelled in Fusion 360 for the A1.
 - **Commerin** is Keith's engineering/electronics brand (Commerin Limited).
@@ -168,7 +174,8 @@ real physical order, which is what licenses drawing them as a stack.
    photos/renders of the PCB. Ask Keith.
 2. **Robot first drive**: once it has run on the hardware, say so; until then
    the site claims only simulated-robot testing.
-3. **Photos/video** of the gauge in hand, the board and the robot.
+3. **Photos/video** of the gauge in hand, the daughterboard and the built robot
+   (the robot currently shows CAD renders).
 4. Whether to make `gauge-display` / `robot-controller` public so they can be
    linked.
 5. **Kamusi case study** (noun classes, Bantu morphology in the schema). Ask first.

@@ -227,14 +227,11 @@ a:hover { text-decoration-thickness: 2px; }
   .project { grid-template-columns: 4rem minmax(0, 1fr); gap: 2rem; }
   .project__body { display: grid; grid-template-columns: minmax(0, 42rem) minmax(0, 1fr); column-gap: 3rem; }
   .project__body > * { grid-column: 1; }
-  .project__body > .drawing { grid-column: 1 / -1; }
+  .project__body > .screens, .project__body > .renders { grid-column: 1 / -1; }
 }
 
-/* Wide screens: the drawing sits beside the write-up instead of interrupting it. */
-@media (min-width: 72rem) {
-  .project__body { grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); }
-  .project__body > .drawing { grid-column: 2; grid-row: 1 / span 8; align-self: start; margin-top: 0.4rem; }
-}
+/* Wide screens: the visuals sit beside the write-up (rules under each component). */
+
 
 .glyph { width: 100%; height: auto; overflow: visible; }
 .glyph__plate { fill: var(--plate); stroke: var(--graphite); stroke-width: 1; stroke-linejoin: round; }
@@ -295,27 +292,6 @@ a:hover { text-decoration-thickness: 2px; }
 .project__stack { color: var(--graphite); max-width: 56ch; }
 .project__link { font-weight: 600; }
 
-/* ---------- Drawings (stand-ins until photos) ---------- */
-
-.drawing {
-  margin-top: 1.5rem;
-  background: var(--plate);
-  border: 1px solid var(--rule);
-  padding: clamp(0.75rem, 2vw, 1.25rem);
-  max-width: 52rem;
-}
-.drawing svg { display: block; width: 100%; height: auto; }
-.drawing .ink * { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.drawing .ink .faint { stroke: var(--graphite); stroke-width: 1; }
-.drawing .ink .accent { stroke: var(--accent); stroke-width: 2.4; }
-.drawing .ink .dash { stroke-dasharray: 6 6; stroke: var(--graphite); }
-.drawing figcaption {
-  margin-top: 0.6rem;
-  font-size: var(--fs-sm);
-  font-stretch: var(--narrow);
-  color: var(--graphite);
-}
-
 /* ---------- Gauge screens: real renders, shown as the round panel ---------- */
 
 .screens { margin-top: 1.5rem; max-width: 40rem; }
@@ -340,6 +316,27 @@ a:hover { text-decoration-thickness: 2px; }
 }
 @media (min-width: 72rem) {
   .project__body > .screens { grid-column: 2; grid-row: 1 / span 8; align-self: start; margin-top: 0.4rem; }
+}
+
+/* ---------- Robot renders: kept on their own dark ground ---------- */
+
+.renders { margin-top: 1.5rem; max-width: 40rem; }
+.renders img { display: block; width: 100%; height: auto; border-radius: 3px; background: #262A34; }
+.renders__grid {
+  margin-top: clamp(0.5rem, 1.5vw, 0.75rem);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.5vw, 0.75rem);
+}
+.renders__grid img { aspect-ratio: 4 / 3; object-fit: contain; }
+.renders figcaption {
+  margin-top: 0.9rem;
+  font-size: var(--fs-sm);
+  font-stretch: var(--narrow);
+  color: var(--graphite);
+}
+@media (min-width: 72rem) {
+  .project__body > .renders { grid-column: 2; grid-row: 1 / span 8; align-self: start; margin-top: 0.4rem; }
 }
 
 /* ---------- Plain lists: off the stack, experience ---------- */

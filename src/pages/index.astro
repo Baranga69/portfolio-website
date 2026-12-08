@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Plate from '../components/Plate.astro';
 import Project from '../components/Project.astro';
 import GaugeScreens from '../components/GaugeScreens.astro';
-import RobotDrawing from '../components/RobotDrawing.astro';
+import RobotRenders from '../components/RobotRenders.astro';
 import { layers } from '../data/layers';
 
 /* What Keith does at each layer — one line each, shown on the hero stack. */
@@ -55,20 +55,20 @@ const projects = [
   {
     id: 'robot',
     title: 'Tracked robot',
-    href: 'robot-wiring-v3.svg',
-    hrefLabel: 'Wiring diagram',
+    href: 'robot-wiring-v3.pdf',
+    hrefLabel: 'Wiring diagram (PDF)',
     summary:
-      'A tracked skid-steer robot, Ripsaw, and the phone app that drives it. The app knows nothing about this robot in advance: the robot sends a manifest of what it can do, and the app builds its controls from that.',
+      'A tracked skid-steer robot modelled on the Ripsaw, and the phone app that drives it. The app knows nothing about this robot in advance: the robot sends a manifest of what it can do, and the app builds its controls from that.',
     drawing: 'robot',
     layers: {
       app: 'Kotlin and Compose: a joystick with deadzone and expo shaping, live battery and signal telemetry, and controls that appear as the robot reports them. Unit-tested on the protocol, the framing and the stick shaping, and run against a simulated robot.',
       link: 'Bluetooth LE as the main control link, with newline-delimited JSON over GATT; a Wi-Fi WebSocket as the fallback and for over-the-air updates. Between the two boards, a binary serial protocol that is tested against garbage and every single-bit error.',
       firmware: 'An ESP32-CAM talks to the phone and drives the servos; an Arduino Nano drives the motors, lights and battery monitoring. If the link drops, the tracks stop within half a second and the hazards flash.',
-      board: 'Two DRV8833 motor drivers, one for the tracks and one for the arm, and two MP1584 buck converters: 5 V for logic, 6 V for the MG90S servos. Motor duty is capped from the pack voltage, so 6 V N20 motors survive an 8.4 V battery.',
-      body: 'Electronics mounted on 3D-printed perfboard carriers, stacked two boards high on standoffs, with printed gears on the N20s.',
+      board: 'A 2S2P pack of four 13350 cells with its own BMS and USB-C charging. Two DRV8833 motor drivers, one for the tracks and one for the arm, and two MP1584 buck converters: 5 V for logic, 6 V for the MG90S servos. Motor duty is capped from the pack voltage, so 6 V N20 motors survive an 8.4 V battery.',
+      body: 'A Ripsaw-style hull with a roof rack, camera dome and a four-light bar, on tracks built from printed grouser links pinned together, running over a drive sprocket and road wheels on sprung swing arms. Inside, the electronics sit on printed perfboard carriers, two boards high on standoffs.',
     },
     note: 'Next: the arm, bucket and claw as they are fitted, then the camera back on over Wi-Fi.',
-    stack: ['Kotlin', 'Jetpack Compose', 'BLE GATT', 'WebSocket', 'ESP32-CAM', 'Arduino Nano', 'PlatformIO', 'DRV8833', 'MP1584', 'Fusion 360'],
+    stack: ['Kotlin', 'Jetpack Compose', 'BLE GATT', 'WebSocket', 'ESP32-CAM', 'Arduino Nano', 'PlatformIO', 'DRV8833', 'MP1584', 'CAD', '3D printing'],
   },
   {
     id: 'kamusi',
@@ -184,7 +184,7 @@ const roles = [
       {projects.map((p) => (
         <Project {...p}>
           {p.drawing === 'gauge' && <GaugeScreens />}
-          {p.drawing === 'robot' && <RobotDrawing />}
+          {p.drawing === 'robot' && <RobotRenders />}
         </Project>
       ))}
     </section>

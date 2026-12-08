@@ -1,0 +1,37 @@
+---
+/* CAD renders of the robot: one three-quarter view, then side, front and a
+   detail of the printed track link. Rendered on the model's own dark ground,
+   which is kept rather than knocked out, so they read as renders. */
+import { Image } from 'astro:assets';
+import main from '../assets/robot/v5_robot.png';
+import side from '../assets/robot/side.png';
+import front from '../assets/robot/front_low.png';
+import link from '../assets/robot/grouser_link_side.png';
+
+const details = [
+  { src: side, alt: 'Side view: the track running over a drive sprocket, road wheels on sprung swing arms' },
+  { src: front, alt: 'Front view: the hull between the two tracks, with a four-light bar' },
+  { src: link, alt: 'Three printed track links pinned together, with grousers on the outside and guide teeth inside' },
+];
+---
+
+<figure class="renders">
+  <Image
+    class="renders__main"
+    src={main}
+    alt="Three-quarter view of the tracked robot: a Ripsaw-style hull with a roof rack, camera dome and engine-bay vents, on two grouser tracks"
+    widths={[480, 720, 960]}
+    sizes="(min-width: 72rem) 28rem, (min-width: 40rem) 36rem, 100vw"
+    format="webp"
+    quality={78}
+    loading="lazy"
+  />
+  <ul class="renders__grid">
+    {details.map((d) => (
+      <li>
+        <Image src={d.src} alt={d.alt} widths={[240, 400]} sizes="(min-width: 72rem) 9rem, 33vw" format="webp" quality={78} loading="lazy" />
+      </li>
+    ))}
+  </ul>
+  <figcaption>CAD renders of the body and the printed track links. Photos of the build to follow.</figcaption>
+</figure>
