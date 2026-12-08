@@ -1,0 +1,55 @@
+---
+/* How Tappi's categories get better with time. Filing one payment makes a
+   rule on the phone (new payments follow; history if you choose) and sends
+   one vote to the server. When enough users agree, the crowd's category
+   becomes the default that auto-categorises that business for new users.
+   Shares the .flow styles with TappiFlow. */
+---
+
+<figure class="flow">
+  <svg viewBox="0 0 520 300" role="img" aria-labelledby="cat-title cat-desc">
+    <title id="cat-title">How categories get better with every user</title>
+    <desc id="cat-desc">On your phone, you file a payment from a business under a category. That becomes a rule: new payments from that business follow it, and past ones can too. One vote, this business in this category, goes to the server, one per user. When enough users agree, the crowd's category becomes the default, and a new user's phone categorises that business automatically from day one.</desc>
+
+    <rect class="flow__phone" x="16" y="16" width="300" height="268" rx="22"/>
+    <text class="flow__zone" x="36" y="42">On the phones</text>
+    <path class="flow__edge" d="M338 22 V278"/>
+    <text class="flow__zone" x="356" y="42">On the server</text>
+
+    <rect class="flow__box" x="40" y="62" width="200" height="46" rx="8"/>
+    <text class="flow__label" x="54" y="82">You file one payment</text>
+    <text class="flow__small" x="54" y="98">this business is Groceries</text>
+
+    <rect class="flow__box flow__box--data" x="40" y="136" width="200" height="60" rx="8"/>
+    <text class="flow__label" x="54" y="156">It becomes a rule</text>
+    <text class="flow__small" x="54" y="172">new payments follow it,</text>
+    <text class="flow__small" x="54" y="186">past ones if you choose</text>
+
+    <rect class="flow__box flow__box--cloud" x="364" y="112" width="138" height="66" rx="8"/>
+    <text class="flow__label" x="378" y="134">Crowd vote</text>
+    <text class="flow__small" x="378" y="150">one vote per user,</text>
+    <text class="flow__small" x="378" y="164">per business</text>
+
+    <rect class="flow__box" x="40" y="222" width="200" height="46" rx="8"/>
+    <text class="flow__label" x="54" y="242">A new user's phone</text>
+    <text class="flow__small" x="54" y="258">sorted from day one</text>
+
+    <path class="flow__arrow" d="M120 108 V134" marker-end="url(#cat-head)"/>
+    <path class="flow__arrow" d="M240 160 C300 160 330 150 362 140" marker-end="url(#cat-head)"/>
+    <text class="flow__note" x="258" y="146">one vote</text>
+    <path class="flow__arrow" d="M400 178 C390 230 320 245 242 245" marker-end="url(#cat-head)"/>
+    <text class="flow__note" x="354" y="228">when enough agree</text>
+
+    <defs>
+      <marker id="cat-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 L8 4 L0 8 Z" class="flow__head"/>
+      </marker>
+    </defs>
+
+    <circle class="flow__dot" r="4.5">
+      <animateMotion dur="6s" repeatCount="indefinite" rotate="0"
+        path="M120 85 V160 H240 C300 160 330 150 362 140 L400 160 L400 178 C390 230 320 245 242 245 L140 245"/>
+    </circle>
+  </svg>
+  <figcaption>Every user who files a business teaches the app for the next one. Only the vote crosses over: this business, this category.</figcaption>
+</figure>

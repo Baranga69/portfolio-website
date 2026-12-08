@@ -1,0 +1,66 @@
+---
+/* How a payment gets into Tappi: the confirmation SMS from M-Pesa or a bank
+   is parsed on the phone by the regex engine, stored in SQLite, categorised,
+   and fed to budgets, the timeline and the chat. Everything here happens on
+   the handset. A purple dot follows the path (SMIL, hidden under reduced
+   motion). Shares the .flow styles with TappiFlow. */
+---
+
+<figure class="flow">
+  <svg viewBox="0 0 520 262" role="img" aria-labelledby="ingest-title ingest-desc">
+    <title id="ingest-title">From a text message to a categorised payment</title>
+    <desc id="ingest-desc">On the phone, confirmation text messages from M-Pesa and banks are parsed by a regex engine into transactions stored in SQLite. Each transaction is categorised, and the categories feed budgets, a timeline of every payment, and the chat assistant. On a new install this takes under 15 seconds from granting permission to seeing the first categorised payments.</desc>
+
+    <rect class="flow__phone" x="16" y="16" width="488" height="230" rx="22"/>
+    <text class="flow__zone" x="36" y="42">On the phone, all of it</text>
+
+    <path class="flow__span" d="M40 58 v-5 H480 v5"/>
+    <text class="flow__note" x="232" y="49">under 15 s from permission to first categorised payments</text>
+
+    <rect class="flow__box" x="40" y="66" width="130" height="58" rx="8"/>
+    <text class="flow__label" x="54" y="88">SMS inbox</text>
+    <text class="flow__small" x="54" y="104">M-Pesa and bank</text>
+    <text class="flow__small" x="54" y="117">confirmations</text>
+
+    <rect class="flow__box flow__box--data" x="195" y="66" width="130" height="58" rx="8"/>
+    <text class="flow__label" x="209" y="88">Regex engine</text>
+    <text class="flow__small" x="209" y="104">new formats added</text>
+    <text class="flow__small" x="209" y="117">as they appear</text>
+
+    <rect class="flow__box flow__box--data" x="350" y="66" width="130" height="58" rx="8"/>
+    <text class="flow__label" x="364" y="88">Categorised</text>
+    <text class="flow__small" x="364" y="104">into SQLite,</text>
+    <text class="flow__small" x="364" y="117">the system of record</text>
+
+    <path class="flow__arrow" d="M170 95 H193" marker-end="url(#ingest-head)"/>
+    <path class="flow__arrow" d="M325 95 H348" marker-end="url(#ingest-head)"/>
+    <path class="flow__arrow" d="M415 124 V148 H105 V170 M260 148 V170 M415 148 V170"/>
+    <path class="flow__arrow" d="M105 168 V178" marker-end="url(#ingest-head)"/>
+    <path class="flow__arrow" d="M260 168 V178" marker-end="url(#ingest-head)"/>
+    <path class="flow__arrow" d="M415 168 V178" marker-end="url(#ingest-head)"/>
+
+    <rect class="flow__box" x="40" y="180" width="130" height="46" rx="8"/>
+    <text class="flow__label" x="54" y="200">Budgets</text>
+    <text class="flow__small" x="54" y="215">seeded, then yours</text>
+
+    <rect class="flow__box" x="195" y="180" width="130" height="46" rx="8"/>
+    <text class="flow__label" x="209" y="200">Timeline</text>
+    <text class="flow__small" x="209" y="215">every year, to the day</text>
+
+    <rect class="flow__box" x="350" y="180" width="130" height="46" rx="8"/>
+    <text class="flow__label" x="364" y="200">Chat</text>
+    <text class="flow__small" x="364" y="215">ask in plain words</text>
+
+    <defs>
+      <marker id="ingest-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 L8 4 L0 8 Z" class="flow__head"/>
+      </marker>
+    </defs>
+
+    <circle class="flow__dot" r="4.5">
+      <animateMotion dur="5s" repeatCount="indefinite" rotate="0"
+        path="M105 95 H415 V148 H260 V200"/>
+    </circle>
+  </svg>
+  <figcaption>The regex engine is the foundation, and it is never finished: every new message format a bank or M-Pesa ships is another rule.</figcaption>
+</figure>

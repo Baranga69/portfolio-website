@@ -6,6 +6,8 @@ import GaugeScreens from '../components/GaugeScreens.astro';
 import RobotRenders from '../components/RobotRenders.astro';
 import PcbBoard from '../components/PcbBoard.astro';
 import TappiFlow from '../components/TappiFlow.astro';
+import TappiIngest from '../components/TappiIngest.astro';
+import TappiCategories from '../components/TappiCategories.astro';
 import { layers } from '../data/layers';
 import BenchSketch from '../components/BenchSketch.astro';
 
@@ -63,10 +65,10 @@ const projects = [
     status: 'at Tappi',
     drawing: 'tappi',
     summary:
-      'A caller ID and expense manager for small businesses: who is calling, and what the money did. Built from the ground up; around ten thousand installs, two thousand of them opening it on any given day.',
+      'A money manager and organiser for people looking after their own money and for small businesses that manage theirs on the go, built on the confirmation texts M-Pesa and the banks already send. It turns them into transactions, sorts and categorises them, builds budgets from them, lays them out on a timeline that goes back years, shows who is calling, and answers questions about the money in a chat. I led it from the first line to the Play Store: around ten thousand installs, two thousand of them opening it on any given day. Along the way I halved the app from 40 MB to 20 MB and made onboarding fast: under 15 seconds from granting SMS permission to seeing the first payments in, already categorised.',
     layers: {
-      app: 'Local-first for privacy, not just for patchy networks. Transactions are parsed and classified on the handset by regex, heuristics and rules, and stay there. On-device SQLite is the system of record, with the schema design and versioned migrations that implies. Unit tests cover essentially every feature, and CI runs them on every build.',
-      link: 'A chat assistant, also mine. An orchestration layer hands DeepSeek the question and the app\'s tool definitions and asks it one thing: which tool to run. The tool runs locally and the app draws the answer as a chart. The model never receives a figure, so it is never in a position to invent one.',
+      app: 'Local-first for privacy, not just for patchy networks. Every payment starts as an SMS, read on the handset by a regex engine that keeps growing as banks and M-Pesa change their formats, then classified by heuristics and rules; the figures stay on the phone. Categories adapt: file one payment and every new one from that business follows, with the option to re-file its history too. Budgets set themselves up from categories pre-seeded with common Kenyan brands, and each user refines them to their own. The timeline calendar reaches back as far as the payments do, with year, month, week and day summaries you can tap through by category. On my own phone that is eight years, back to my first M-Pesa payment at university. On-device SQLite is the system of record, with the schema design and versioned migrations that implies. Unit tests cover essentially every feature, and CI runs them on every build.',
+      link: 'Categories also learn across users. Each time someone files a business under a category, the server counts one vote, one per user; once enough agree, the crowd\'s category becomes the default that auto-categorises that business for every new user. The chat assistant is mine too. An orchestration layer hands DeepSeek the question and the app\'s tool definitions and asks it one thing: which tool to run. The tools are the same queries the app\'s screens already use, and the answers come back as the app\'s own widgets and cards, so the chat is the app made conversational rather than a separate thing bolted on. The model never receives a figure, so it is never in a position to invent one.',
     },
     note: 'Sensitive financial data, so the interface decisions were mine to own. Clarity first, then trust, then convenience.',
     stack: ['Kotlin', 'Jetpack Compose', 'MVVM', 'Hilt', 'SQLite', 'Retrofit / OkHttp', 'LLM tool-calling', 'Firebase', 'CI/CD'],
@@ -156,8 +158,25 @@ const roles = [
   {
     org: 'Tappi',
     href: 'https://tappi.app',
-    when: '2022 to now',
-    text: 'Junior to Senior Mobile Engineer in three years, Java first and then Kotlin. Four Android apps on the Play Store along the way (Tappi, MTN Thryve, MTN GoDigital, PBP Agent), Tappi Link and internal tools in Flutter, and the Firebase CI/CD that ships them. Now the senior reference for architecture reviews.',
+    when: 'September 2022 to now',
+    text: 'Junior to Senior Mobile Engineer in three years, Java first and then Kotlin.',
+    steps: [
+      {
+        role: 'Senior Mobile Engineer',
+        when: 'October 2025 to now',
+        text: 'Lead Tappi: Caller ID & Expenses, above, including the payment reconciliation and the chat assistant. Tightened the CI/CD so releases ship faster and more safely, and act as the senior reference in architecture reviews and long-term maintainability decisions.',
+      },
+      {
+        role: 'Mid-level Mobile Engineer',
+        when: 'September 2023 to October 2025',
+        text: 'Released and maintained four Android apps on the Play Store: Tappi, MTN Thryve, MTN GoDigital and PBP Agent (all but Tappi since retired). Built Tappi Link and internal tools in Flutter for Android and iOS, set up the Firebase pipelines that build, test and deploy them, and reviewed the team\'s pull requests.',
+      },
+      {
+        role: 'Junior Mobile Engineer',
+        when: 'September 2022 to September 2023',
+        text: 'Cleared more than 50,000 lines of legacy code out of the enterprise app as the product changed, built features for it in Java, and wrote the in-house apps field agents and sales teams used to sign merchants up to the platform.',
+      },
+    ],
   },
   {
     org: 'GT Bank Kenya',
@@ -182,7 +201,8 @@ const roles = [
       <p class="hero__lede">I build Android apps, and the hardware they talk to.</p>
       <p class="hero__text">
         Senior Mobile Engineer at <a href="https://tappi.app" rel="noopener">Tappi</a> in
-        Nairobi, mostly on software people use to move money. Off the clock, the rest of
+        Nairobi, where I build Tappi: Caller ID &amp; Expenses, a money manager and organiser
+        that keeps people's financial records on their own phone. Off the clock, the rest of
         the stack: the firmware, the board and the printed parts that hold it together.
         Hardware goes out under Commerin, my engineering brand.
       </p>
@@ -223,7 +243,7 @@ const roles = [
           {p.drawing === 'gauge' && <GaugeScreens />}
           {p.drawing === 'robot' && <RobotRenders />}
           {p.drawing === 'pcb' && <PcbBoard />}
-          {p.drawing === 'tappi' && <TappiFlow />}
+          {p.drawing === 'tappi' && <><TappiIngest /><TappiCategories /><TappiFlow /></>}
         </Project>
       ))}
     </section>
@@ -252,6 +272,17 @@ const roles = [
             </h3>
             <p class="role__when">{r.when}</p>
             <p>{r.text}</p>
+            {r.steps && (
+              <ol class="steps" reversed>
+                {r.steps.map((st) => (
+                  <li class="steps__item">
+                    <h4 class="steps__role">{st.role}</h4>
+                    <p class="role__when">{st.when}</p>
+                    <p>{st.text}</p>
+                  </li>
+                ))}
+              </ol>
+            )}
           </div>
         ))}
       </div>
