@@ -143,8 +143,14 @@ real physical order, which is what licenses drawing them as a stack.
   8-pin header to the Waveshare board (5V, GND, 3V3, …, CAN_TX, CAN_RX,
   ILL_OUT); TP1–3. Fusion 360, SnapEDA footprints, made at PCBWay. Assets:
   `src/assets/pcb/` (layout, schematic), `public/pcb/` (full schematic,
-  `carrier-board.glb` converted from his colour STL export — per-face colours
-  decoded from the Materialise attribute bytes, one material per colour).
+  `carrier-assembly.glb`: his colour STL of the carrier — per-face colours
+  decoded from the Materialise attribute bytes, one material per colour, the
+  green soldermask recoloured to the real board's purple — posed under
+  Waveshare's ESP32-S3-Touch-AMOLED-1.75 STL, rotated so the mounting holes
+  and 8-pin header line up; the gap between boards is approximate). Keith
+  confirmed (2026-12-08) R4 is the 0 Ω termination link and the optocoupler
+  input is the **dash dimmer**. The still is his photo of the assembled v1
+  board in its PCBWay panel (`src/assets/pcb/photo.jpg`).
 - **Tracked robot ("Ripsaw")** — verified from `Baranga69/robot-controller`
   (private) on 2026-12-08. Android app (Kotlin, Compose) builds its controls
   from a manifest the robot sends; BLE primary link (GATT, newline-delimited
@@ -189,8 +195,7 @@ real physical order, which is what licenses drawing them as a stack.
 
 ## Open tasks
 
-1. **Carrier board photos** of the assembled board, and whether any rework or
-   bodge wires were needed on version 1.
+1. Whether any rework or bodge wires were needed on carrier board version 1.
 2. **Robot first drive**: once it has run on the hardware, say so; until then
    the site claims only simulated-robot testing.
 3. **Photos/video** of the gauge in hand, the daughterboard and the built robot

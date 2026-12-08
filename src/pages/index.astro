@@ -33,7 +33,7 @@ const projects = [
       firmware:
         'ESP-IDF and LVGL 9, rendered in software and pushed over QSPI. Redrawing only what changed cut per-frame CPU two to six times; the boost screen went from 16 frames a second to around 60. A PC simulator runs the same UI code for design work, and the display opens with an animated Commerin intro.',
       board:
-        'Sits on the carrier board below, which I designed to bring the car\'s power, CAN bus and dash-light signal to the ESP32-S3.',
+        'Sits on the carrier board below, which I designed to bring the car\'s power, CAN bus and dash-dimmer signal to the ESP32-S3.',
     },
     note: 'Next: CAN data from the ECU, the board\'s own IMU for G-force, and fitting it in the car.',
     stack: ['ESP32-S3', 'ESP-IDF', 'LVGL 9', 'C', 'Kotlin', 'Jetpack Compose', 'BLE GATT', 'Android NDK', 'Fusion 360 Electronics'],
@@ -47,7 +47,7 @@ const projects = [
     drawing: 'pcb',
     layers: {
       link: 'The car side of the CAN bus: an SN65HVD230 3.3 V transceiver, a PESD1CAN diode array guarding both bus lines, and a 120 Ω terminator behind a 0 Ω link, so termination can come out if the board is not at the end of the bus.',
-      board: 'Car power made survivable: a resettable fuse, an SMBJ24CA TVS for spikes and a Schottky against reverse polarity, ahead of an LMR16010 buck that makes 5 V for the display. The dash-light line comes in through a PC817 optocoupler, so the gauge knows when the headlights are on while staying isolated from that wiring. A JST-XH harness connector, an 8-pin header down to the ESP32-S3 board, and test points for bring-up.',
+      board: 'Car power made survivable: a resettable fuse, an SMBJ24CA TVS for spikes and a Schottky against reverse polarity, ahead of an LMR16010 buck that makes 5 V for the display. The dash-dimmer line comes in through a PC817 optocoupler, so the gauge dims with the rest of the dashboard while staying isolated from that wiring. A JST-XH harness connector, an 8-pin header down to the ESP32-S3 board, and test points for bring-up.',
     },
     note: 'Laid out in Fusion 360 with footprints from SnapEDA, made at PCBWay. Next: into the car, reading the Link ECU.',
     stack: ['Fusion 360 Electronics', 'SnapEDA', 'PCBWay', '4-layer', 'CAN', 'SN65HVD230', 'LMR16010', 'PC817'],

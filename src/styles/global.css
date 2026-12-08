@@ -342,7 +342,7 @@ a:hover { text-decoration-thickness: 2px; }
 /* ---------- Carrier board: still layout, 3D on request, schematic ---------- */
 
 .pcb { margin-top: 1.5rem; max-width: 40rem; }
-.pcb__stage { position: relative; background: #262A34; border-radius: 3px; aspect-ratio: 1730 / 1666; overflow: hidden; }
+.pcb__stage { position: relative; background: #262A34; border-radius: 3px; aspect-ratio: 1; overflow: hidden; }
 .pcb__still { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pcb__stage.is-3d .pcb__still { visibility: hidden; }
 .pcb__viewer { position: absolute; inset: 0; width: 100%; height: 100%; background: #262A34; --poster-color: transparent; }
@@ -365,7 +365,9 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .pcb__open:hover { background: #1B3594; }
 .pcb__open:disabled { cursor: progress; opacity: 0.85; }
-.pcb__schematic { display: block; margin-top: 0.75rem; text-decoration: none; }
+.pcb__drawings { margin-top: 0.75rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; align-items: start; }
+.pcb__drawings > img { display: block; width: 100%; height: auto; aspect-ratio: 1882 / 1628; object-fit: cover; border-radius: 3px; background: #262A34; }
+.pcb__schematic { display: block; text-decoration: none; }
 .pcb__schematic img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--rule); border-radius: 3px; }
 .pcb__schematic span {
   display: inline-block;
