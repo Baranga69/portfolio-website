@@ -6,6 +6,7 @@ import GaugeScreens from '../components/GaugeScreens.astro';
 import RobotRenders from '../components/RobotRenders.astro';
 import PcbBoard from '../components/PcbBoard.astro';
 import { layers } from '../data/layers';
+import BenchSketch from '../components/BenchSketch.astro';
 
 /* What Keith does at each layer — one line each, shown on the hero stack. */
 const layerLines = {
@@ -50,7 +51,7 @@ const projects = [
       link: 'The car side of the CAN bus: an SN65HVD230 3.3 V transceiver, a PESD1CAN diode array guarding both bus lines, and a 120 Ω terminator behind a 0 Ω link, so termination can come out if the board is not at the end of the bus.',
       board: 'Car power made survivable: a resettable fuse, an SMBJ24CA TVS for spikes and a Schottky against reverse polarity, ahead of an LMR16010 buck that makes 5 V for the display. The dash-dimmer line comes in through a PC817 optocoupler, so the gauge dims with the rest of the dashboard while staying isolated from that wiring. A JST-XH harness connector, an 8-pin header down to the ESP32-S3 board, and test points for bring-up.',
     },
-    note: 'Laid out in Fusion 360 with footprints from SnapEDA, made at PCBWay. Next: version 2, likely six layers, to speak more vehicle protocols than CAN, run on 24 V trucks as well as cars, and add six analog inputs.',
+    note: 'Laid out in Fusion 360 with footprints from SnapEDA, made at PCBWay. Next: version 2, likely six layers, adding K-line and OBD-II (the most widespread target) alongside CAN, six analog inputs, and 24 V supply for trucks as well as cars.',
     stack: ['Fusion 360 Electronics', 'SnapEDA', 'PCBWay', '4-layer', 'CAN', 'SN65HVD230', 'LMR16010', 'PC817'],
   },
   {
@@ -80,11 +81,23 @@ const projects = [
       app: 'Kotlin and Compose: a joystick with deadzone and expo shaping, live battery and signal telemetry, and controls that appear as the robot reports them. Unit-tested on the protocol, the framing and the stick shaping, and run against a simulated robot.',
       link: 'Bluetooth LE as the main control link, with newline-delimited JSON over GATT; a Wi-Fi WebSocket as the fallback and for over-the-air updates. Between the two boards, a binary serial protocol that is tested against garbage and every single-bit error.',
       firmware: 'An ESP32-CAM talks to the phone and drives the servos; an Arduino Nano drives the motors, lights and battery monitoring. If the link drops, the tracks stop within half a second and the hazards flash.',
-      board: 'A 2S2P pack of four 13350 cells with its own BMS and USB-C charging. Two DRV8833 motor drivers, one for the tracks and one for the arm, and two MP1584 buck converters: 5 V for logic, 6 V for the MG90S servos. Motor duty is capped from the pack voltage, so 6 V N20 motors survive an 8.4 V battery.',
-      body: 'A Ripsaw-style hull with a roof rack, camera dome and a four-light bar, on tracks built from printed grouser links pinned together, running over a drive sprocket and road wheels on sprung swing arms. The suspension took the most attempts. Each wheel now sits on a pen spring over a nail: the nail is the shock tower, and its head holds the spring on. Printing filament, matchsticks and metal rods came first, and filament and matchsticks had no head, so the spring slid straight off. Inside, the electronics sit on printed perfboard carriers, two boards high on standoffs.',
+      board: 'Power comes from my own battery pack, below. Two DRV8833 motor drivers, one for the tracks and one for the arm, and two MP1584 buck converters: 5 V for logic, 6 V for the MG90S servos. Motor duty is capped from the pack voltage, so 6 V N20 motors survive an 8.4 V battery.',
+      body: 'A Ripsaw-style hull with a roof rack, camera dome and a four-light bar, on tracks built from printed grouser links pinned together, running over a drive sprocket and road wheels on sprung swing arms. The suspension took the most attempts. Each wheel now sits on a pen spring over a nail: the nail is the shock tower, and its head holds the spring on. Printing filament, matchsticks and metal rods came first, and filament and matchsticks had no head, so the spring slid straight off. The covers sit on the shell tub on magnets, and inside, the electronics ride on printed perfboard carriers, two boards high on standoffs.',
     },
     note: 'Next: the arm, bucket and claw as they are fitted, then the camera back on over Wi-Fi.',
     stack: ['Kotlin', 'Jetpack Compose', 'BLE GATT', 'WebSocket', 'ESP32-CAM', 'Arduino Nano', 'PlatformIO', 'DRV8833', 'MP1584', 'CAD', '3D printing'],
+  },
+  {
+    id: 'battery',
+    title: 'Battery pack from salvaged cells',
+    summary:
+      'The robot\'s power, built from scratch. I have salvaged more than a thousand 13350 cells from disposable vapes; four of them became this pack.',
+    layers: {
+      board: 'Four cells wired 2S2P, so 7.4 V nominal and 8.4 V full, with a balance board and a USB-C charging board that I sourced and wired in myself.',
+      body: 'A housing I designed and printed that holds the cells in a two-by-two grid. The front plate is held on by magnets, so the cells are a pull away.',
+    },
+    note: 'Next: the rest of the thousand-plus cells, reused in packs for custom lanterns and lamps once the parts are sourced.',
+    stack: ['13350 Li-ion', '2S2P', 'Balance board', 'USB-C charging', '3D printing'],
   },
   {
     id: 'kamusi',
@@ -174,6 +187,7 @@ const roles = [
       <p class="hero__text hero__key">
         Every build below is drawn as a stack of these five layers, filled in where I did the work.
       </p>
+      <BenchSketch />
     </div>
 
     <ol class="stack" aria-label="The layers I work across, from the screen down">

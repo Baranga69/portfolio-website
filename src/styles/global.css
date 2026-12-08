@@ -265,9 +265,42 @@ a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
     align-items: start;
   }
-  .hero__intro { position: sticky; top: 3rem; }
   .stack { --plate-w: 10.5rem; }
 }
+
+/* ---------- The workbench sketch ----------
+   Lines only. Each element has pathLength="1", so a dash of 1 with an offset
+   of 1 hides it and an offset of 0 draws it; groups start at --d and elements
+   follow each other by --k. Fills (the figure and chair, which hide what is
+   behind them) and pegboard holes fade in once their outlines are drawn. */
+.bench { display: block; width: 100%; max-width: 36rem; height: auto; margin-top: 2rem; overflow: visible; }
+.bench * { fill: none; stroke: var(--graphite); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.bench .o { stroke: var(--ink); stroke-width: 1.5; }
+.bench .a { stroke: var(--accent); }
+.bench .f { fill: var(--paper); }
+.bench .r { stroke-width: 0.8; opacity: 0.3; }
+.bench .dot { fill: var(--graphite); stroke: none; opacity: 0.55; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bench g > * {
+    stroke-dasharray: 1 1;
+    animation: sketch 900ms ease-out backwards;
+    animation-delay: calc(var(--d) + var(--k) * 45ms);
+  }
+  .bench .f {
+    animation: sketch 900ms ease-out backwards, fill-in 500ms ease-out backwards;
+    animation-delay: calc(var(--d) + var(--k) * 45ms), calc(var(--d) + var(--k) * 45ms + 600ms);
+  }
+  .bench .dot { animation: arrive 400ms ease-out backwards; animation-delay: calc(var(--d) + var(--k) * 12ms); }
+}
+/* Easter egg: once the sketch is finished, the printer's spool turns slowly. */
+.bench .spool { transform-box: view-box; transform-origin: 514px 80px; }
+@media (prefers-reduced-motion: no-preference) {
+  .bench .spool { animation: spool 40s linear 6s infinite; }
+}
+@keyframes spool { to { transform: rotate(-360deg); } }
+@keyframes sketch { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fill-in { from { fill-opacity: 0; } }
 
 /* ---------- Sections ---------- */
 
