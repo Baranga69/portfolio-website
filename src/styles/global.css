@@ -227,7 +227,7 @@ a:hover { text-decoration-thickness: 2px; }
   .project { grid-template-columns: 4rem minmax(0, 1fr); gap: 2rem; }
   .project__body { display: grid; grid-template-columns: minmax(0, 42rem) minmax(0, 1fr); column-gap: 3rem; }
   .project__body > * { grid-column: 1; }
-  .project__body > .screens, .project__body > .renders { grid-column: 1 / -1; }
+  .project__body > .screens, .project__body > .renders, .project__body > .pcb { grid-column: 1 / -1; }
 }
 
 /* Wide screens: the visuals sit beside the write-up (rules under each component). */
@@ -337,6 +337,53 @@ a:hover { text-decoration-thickness: 2px; }
 }
 @media (min-width: 72rem) {
   .project__body > .renders { grid-column: 2; grid-row: 1 / span 8; align-self: start; margin-top: 0.4rem; }
+}
+
+/* ---------- Carrier board: still layout, 3D on request, schematic ---------- */
+
+.pcb { margin-top: 1.5rem; max-width: 40rem; }
+.pcb__stage { position: relative; background: #262A34; border-radius: 3px; aspect-ratio: 1730 / 1666; overflow: hidden; }
+.pcb__still { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pcb__stage.is-3d .pcb__still { visibility: hidden; }
+.pcb__viewer { position: absolute; inset: 0; width: 100%; height: 100%; background: #262A34; --poster-color: transparent; }
+.pcb__open {
+  position: absolute;
+  left: 50%;
+  bottom: 0.9rem;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--plate);
+  background: var(--accent);
+  border: 0;
+  border-radius: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pcb__open:hover { background: #1B3594; }
+.pcb__open:disabled { cursor: progress; opacity: 0.85; }
+.pcb__schematic { display: block; margin-top: 0.75rem; text-decoration: none; }
+.pcb__schematic img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--rule); border-radius: 3px; }
+.pcb__schematic span {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-size: var(--fs-sm);
+  font-stretch: var(--narrow);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.pcb figcaption {
+  margin-top: 0.6rem;
+  font-size: var(--fs-sm);
+  font-stretch: var(--narrow);
+  color: var(--graphite);
+}
+@media (min-width: 72rem) {
+  .project__body > .pcb { grid-column: 2; grid-row: 1 / span 8; align-self: start; margin-top: 0.4rem; }
 }
 
 /* ---------- Plain lists: off the stack, experience ---------- */

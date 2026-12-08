@@ -1,0 +1,74 @@
+---
+/* The carrier board: the copper layout as a still, a button that swaps it for
+   an interactive 3D model, and the schematic.
+
+   This is the only JavaScript on the site, and none of it runs until someone
+   asks for the 3D view: the button stays hidden without JS, and model-viewer
+   (with three.js) is a separate chunk fetched on the first click. The model is
+   a GLB converted from Keith's colour STL export, served from public/pcb/. */
+import { Image } from 'astro:assets';
+import layout from '../assets/pcb/layout.png';
+import schematic from '../assets/pcb/schematic.png';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const model = `${base}pcb/carrier-board.glb`;
+const schematicFull = `${base}pcb/schematic.png`;
+---
+
+<figure class="pcb">
+  <div class="pcb__stage" data-pcb-stage>
+    <Image
+      class="pcb__still"
+      src={layout}
+      alt="Copper layout of the round carrier board: the 12 V input and buck converter at the bottom right, the CAN transceiver at the top left, the optocoupler at the top right, and the 8-pin header to the display board along the bottom edge"
+      widths={[400, 640, 880]}
+      sizes="(min-width: 72rem) 28rem, (min-width: 40rem) 36rem, 100vw"
+      format="webp"
+      quality={80}
+      loading="lazy"
+    />
+    <button type="button" class="pcb__open" data-model={model} hidden>View the board in 3D</button>
+  </div>
+  <a class="pcb__schematic" href={schematicFull}>
+    <Image src={schematic} alt="Schematic of the carrier board" widths={[480, 800]} sizes="(min-width: 72rem) 28rem, 100vw" format="webp" quality={80} loading="lazy" />
+    <span>Open the schematic</span>
+  </a>
+  <figcaption>The copper layout and schematic, both from Fusion 360. The 3D view is the same board exported as a model; drag to turn it.</figcaption>
+</figure>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.pcb__open');
+  const stage = document.querySelector<HTMLElement>('[data-pcb-stage]');
+  if (button && stage) {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      button.textContent = 'Loading the 3D model…';
+      try {
+        await import('@google/model-viewer');
+        const viewer = document.createElement('model-viewer');
+        viewer.setAttribute('src', button.dataset.model ?? '');
+        viewer.setAttribute('alt', '3D model of the carrier board, which you can turn and zoom');
+        viewer.setAttribute('camera-controls', '');
+        viewer.setAttribute('touch-action', 'pan-y');
+        viewer.setAttribute('camera-orbit', '30deg 55deg auto');
+        viewer.setAttribute('shadow-intensity', '0.6');
+        viewer.setAttribute('exposure', '1.1');
+        viewer.className = 'pcb__viewer';
+        viewer.addEventListener('error', () => {
+          button.disabled = false;
+          button.hidden = false;
+          button.textContent = 'The 3D model did not load. Try again';
+          viewer.remove();
+          stage.classList.remove('is-3d');
+        });
+        stage.append(viewer);
+        stage.classList.add('is-3d');
+        button.hidden = true;
+      } catch {
+        button.disabled = false;
+        button.textContent = 'The 3D viewer did not load. Try again';
+      }
+    });
+  }
+</script>

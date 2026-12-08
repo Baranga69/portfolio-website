@@ -5,9 +5,10 @@ Engineer in Nairobi, Kenya. The site supports applications for **global remote
 Android engineering roles**. Its audience is a hiring manager in another
 timezone who has sixty seconds and no chance to talk to Keith first.
 
-Building as of 2026-12-08 (Astro 7.3.2, Node 24). Output is one page, ~29KB
-raw / ~8.5KB gzipped, zero client-side JavaScript, one self-hosted font file and
-no third-party requests at all.
+Building as of 2026-12-08 (Astro 7.3.2, Node 24). One page, one self-hosted
+font file, no third-party requests at all. The only JavaScript is a ~2KB
+script for the carrier board's 3D view; model-viewer (~1MB with three.js) and
+the 1.1MB GLB load only when someone clicks "View the board in 3D".
 
 ## Design direction — the layer stack (since 2026-12-08)
 
@@ -42,7 +43,8 @@ real physical order, which is what licenses drawing them as a stack.
   runs the board's code), shown as discs. **Robot visuals are Keith's CAD
   renders** (`RobotRenders`, sent 2026-12-08, in `src/assets/robot/`), kept on
   their own dark ground; the caption says photos of the build are to follow.
-- **Performance is part of the brief:** zero client-side JS, one 90KB font (from @fontsource-variable/archivo@5.3.1, installed by the `prebuild` script so the lockfile stays untouched).
+- **Performance is part of the brief:** no JS on load except the tiny 3D-view
+  trigger (keep it that way: anything heavy loads on interaction), one 90KB font (from @fontsource-variable/archivo@5.3.1, installed by the `prebuild` script so the lockfile stays untouched).
 
 ## Facts — get these right
 
@@ -126,10 +128,23 @@ real physical order, which is what licenses drawing them as a stack.
   (`docs/rendering-performance.md`). Commerin dotted-wordmark intro screen.
   **Engine data (Link ECU over CAN) and the on-board IMU are NOT connected yet**
   — engine data and G-force are still simulated, hence the "on the bench"
-  status. The daughterboard (Fusion 360, SnapEDA, PCBWay) is Keith's own and is
-  not documented in the repo; do not describe what it does beyond connecting
-  the display to the car until he says. Screen renders on the site come from
+  status. The daughterboard is the gauge carrier board below. Screen renders on the site come from
   `docs/screens/` in that repo.
+- **Gauge carrier board** — Keith's first PCB (Keith, 2026-12-08). 46 mm round,
+  4-layer, fits behind the gauge on its three brass standoffs. Version 1 did
+  everything he designed it to do; two weeks from no PCB experience; bring-up
+  tests and checklist done, passing data on the bench; not yet in the car.
+  From the schematic + BOM (`ESP32-Auto-PCB_v36`): 12 V in through a 1812L110
+  resettable fuse, SMBJ24CA TVS, SS34 Schottky (reverse polarity); LMR16010
+  buck → 5 V (22 µH SRN5040, R1 56.2k / R2 10k feedback, SS36 catch diode);
+  SN65HVD230 CAN transceiver with PESD1CAN ESD and 120 Ω termination behind a
+  0 Ω link (R4 AC1206JR-130RL is 0 Ω); illumination line via R5/D5 into a PC817
+  optocoupler → ILL_OUT; JST S5B-XH harness (12V, CANH, CANL, GND, ILL);
+  8-pin header to the Waveshare board (5V, GND, 3V3, …, CAN_TX, CAN_RX,
+  ILL_OUT); TP1–3. Fusion 360, SnapEDA footprints, made at PCBWay. Assets:
+  `src/assets/pcb/` (layout, schematic), `public/pcb/` (full schematic,
+  `carrier-board.glb` converted from his colour STL export — per-face colours
+  decoded from the Materialise attribute bytes, one material per colour).
 - **Tracked robot ("Ripsaw")** — verified from `Baranga69/robot-controller`
   (private) on 2026-12-08. Android app (Kotlin, Compose) builds its controls
   from a manifest the robot sends; BLE primary link (GATT, newline-delimited
@@ -147,8 +162,9 @@ real physical order, which is what licenses drawing them as a stack.
   track links pinned together, drive sprocket, road wheels on sprung swing
   arms. **Road-wheel suspension** (Keith, 2026-12-08): after trying 3D-printing
   filament, metal rods and matchsticks, it is made from pen springs and nails.
-  Which part each material played (spring vs pivot) and why the earlier tries
-  failed is not yet confirmed — do not invent it. Which CAD tool made the renders is not confirmed — do not name one.
+  The pen spring sits over the nail's shaft and the nail is the shock tower; its
+  head captures the spring. Filament and matchsticks had no head, so the spring
+  slid off. Why metal rods failed is not stated — do not invent it. Which CAD tool made the renders is not confirmed — do not name one.
   Wiring diagram published at `public/robot-wiring-v3.pdf` (identical to the
   repo's `hardware/wiring_v3.pdf`).
 - **Mazda Verisa parts**: coolant reservoir cap, washer tank cap, right-hand
@@ -173,8 +189,8 @@ real physical order, which is what licenses drawing them as a stack.
 
 ## Open tasks
 
-1. **Daughterboard detail**: what it carries (CAN transceiver? power?) and
-   photos/renders of the PCB. Ask Keith.
+1. **Carrier board photos** of the assembled board, and whether any rework or
+   bodge wires were needed on version 1.
 2. **Robot first drive**: once it has run on the hardware, say so; until then
    the site claims only simulated-robot testing.
 3. **Photos/video** of the gauge in hand, the daughterboard and the built robot

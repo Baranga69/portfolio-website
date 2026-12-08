@@ -4,6 +4,7 @@ import Plate from '../components/Plate.astro';
 import Project from '../components/Project.astro';
 import GaugeScreens from '../components/GaugeScreens.astro';
 import RobotRenders from '../components/RobotRenders.astro';
+import PcbBoard from '../components/PcbBoard.astro';
 import { layers } from '../data/layers';
 
 /* What Keith does at each layer — one line each, shown on the hero stack. */
@@ -11,7 +12,7 @@ const layerLines = {
   app: 'Kotlin and Jetpack Compose, and Flutter where one codebase has to cover both platforms. Android on the Play Store since 2021, plus the apps that drive my own hardware.',
   link: 'What crosses the boundary, and what is kept from crossing it: payments that still settle on bad networks, APIs that decide what a client may see, and Bluetooth protocols I write and test from both ends.',
   firmware: 'ESP-IDF on the ESP32-S3, Arduino on the Nano and ESP32-CAM, and LVGL for anything that has to look good on a small screen.',
-  board: 'Custom PCBs laid out in Fusion 360 and made at PCBWay. Motor drivers, power regulation, rework when it goes wrong.',
+  board: 'Four-layer PCBs laid out in Fusion 360 and made at PCBWay; the first one worked as version 1. Automotive power, CAN, motor drivers, and rework when it goes wrong.',
   body: 'Fusion 360 and a Bambu Lab A1. Three years of printing parts that hold boards, fit cars and survive being used.',
 };
 
@@ -32,10 +33,24 @@ const projects = [
       firmware:
         'ESP-IDF and LVGL 9, rendered in software and pushed over QSPI. Redrawing only what changed cut per-frame CPU two to six times; the boost screen went from 16 frames a second to around 60. A PC simulator runs the same UI code for design work, and the display opens with an animated Commerin intro.',
       board:
-        'A daughterboard I designed in Fusion 360, with parts from SnapEDA, made at PCBWay, to connect the display to the car. Engine data from the Link ECU over CAN is the next step.',
+        'Sits on the carrier board below, which I designed to bring the car\'s power, CAN bus and dash-light signal to the ESP32-S3.',
     },
     note: 'Next: CAN data from the ECU, the board\'s own IMU for G-force, and fitting it in the car.',
     stack: ['ESP32-S3', 'ESP-IDF', 'LVGL 9', 'C', 'Kotlin', 'Jetpack Compose', 'BLE GATT', 'Android NDK', 'Fusion 360 Electronics'],
+  },
+  {
+    id: 'carrier',
+    title: 'Gauge carrier board',
+    status: 'version 1, on the bench',
+    summary:
+      'The board between the car and the gauge: a 46 mm round, four-layer PCB that bolts behind the display on its three brass standoffs. My first PCB. Two weeks from no PCB experience to a version 1 that does everything I designed it to do, and it has just passed bring-up.',
+    drawing: 'pcb',
+    layers: {
+      link: 'The car side of the CAN bus: an SN65HVD230 3.3 V transceiver, a PESD1CAN diode array guarding both bus lines, and a 120 Ω terminator behind a 0 Ω link, so termination can come out if the board is not at the end of the bus.',
+      board: 'Car power made survivable: a resettable fuse, an SMBJ24CA TVS for spikes and a Schottky against reverse polarity, ahead of an LMR16010 buck that makes 5 V for the display. The dash-light line comes in through a PC817 optocoupler, so the gauge knows when the headlights are on while staying isolated from that wiring. A JST-XH harness connector, an 8-pin header down to the ESP32-S3 board, and test points for bring-up.',
+    },
+    note: 'Laid out in Fusion 360 with footprints from SnapEDA, made at PCBWay. Next: into the car, reading the Link ECU.',
+    stack: ['Fusion 360 Electronics', 'SnapEDA', 'PCBWay', '4-layer', 'CAN', 'SN65HVD230', 'LMR16010', 'PC817'],
   },
   {
     id: 'tappi',
@@ -65,7 +80,7 @@ const projects = [
       link: 'Bluetooth LE as the main control link, with newline-delimited JSON over GATT; a Wi-Fi WebSocket as the fallback and for over-the-air updates. Between the two boards, a binary serial protocol that is tested against garbage and every single-bit error.',
       firmware: 'An ESP32-CAM talks to the phone and drives the servos; an Arduino Nano drives the motors, lights and battery monitoring. If the link drops, the tracks stop within half a second and the hazards flash.',
       board: 'A 2S2P pack of four 13350 cells with its own BMS and USB-C charging. Two DRV8833 motor drivers, one for the tracks and one for the arm, and two MP1584 buck converters: 5 V for logic, 6 V for the MG90S servos. Motor duty is capped from the pack voltage, so 6 V N20 motors survive an 8.4 V battery.',
-      body: 'A Ripsaw-style hull with a roof rack, camera dome and a four-light bar, on tracks built from printed grouser links pinned together, running over a drive sprocket and road wheels on sprung swing arms. The suspension took the most attempts: 3D-printing filament, metal rods and even matchsticks all came first, and what finally worked was pen springs and nails. Inside, the electronics sit on printed perfboard carriers, two boards high on standoffs.',
+      body: 'A Ripsaw-style hull with a roof rack, camera dome and a four-light bar, on tracks built from printed grouser links pinned together, running over a drive sprocket and road wheels on sprung swing arms. The suspension took the most attempts. Each wheel now sits on a pen spring over a nail: the nail is the shock tower, and its head holds the spring on. Printing filament, matchsticks and metal rods came first, and filament and matchsticks had no head, so the spring slid straight off. Inside, the electronics sit on printed perfboard carriers, two boards high on standoffs.',
     },
     note: 'Next: the arm, bucket and claw as they are fitted, then the camera back on over Wi-Fi.',
     stack: ['Kotlin', 'Jetpack Compose', 'BLE GATT', 'WebSocket', 'ESP32-CAM', 'Arduino Nano', 'PlatformIO', 'DRV8833', 'MP1584', 'CAD', '3D printing'],
@@ -185,6 +200,7 @@ const roles = [
         <Project {...p}>
           {p.drawing === 'gauge' && <GaugeScreens />}
           {p.drawing === 'robot' && <RobotRenders />}
+          {p.drawing === 'pcb' && <PcbBoard />}
         </Project>
       ))}
     </section>
@@ -232,7 +248,7 @@ const roles = [
       </p>
       <p class="colophon__small">
         Set in Archivo, with width doing the work weight usually does. Built with Astro;
-        no client-side JavaScript, because a page about offline-first software should load on a bad network.
+        no JavaScript until you ask for the 3D board, because a page about offline-first software should load on a bad network.
       </p>
     </footer>
   </main>
