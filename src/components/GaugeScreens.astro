@@ -1,0 +1,30 @@
+---
+/* Six of the display's 25 screens. These are renders from the simulator, which
+   runs the same C code as the board, so they are the real screens rather than
+   mockups. Shown as discs because the panel is round. */
+import { Image } from 'astro:assets';
+import gauges from '../assets/gauge/00_gauges.png';
+import boost from '../assets/gauge/05_boost.png';
+import shift from '../assets/gauge/13_shift_light.png';
+import music from '../assets/gauge/07_music.png';
+import nav from '../assets/gauge/08_nav.png';
+import gforce from '../assets/gauge/10_gforce.png';
+
+const screens = [
+  { src: gauges, alt: 'Main gauge: oil temperature 135 °C with AFR, oil pressure and battery voltage' },
+  { src: boost, alt: 'Boost gauge: a segmented ring reading +1.40 bar' },
+  { src: shift, alt: 'Shift light: red segments around gear 1 at 7,320 rpm' },
+  { src: music, alt: 'Music screen: album art, track title and playback controls' },
+  { src: nav, alt: 'Navigation screen: turn right in 610 metres' },
+  { src: gforce, alt: 'G-force screen: braking at 1.13 g' },
+];
+---
+
+<figure class="screens">
+  <ul class="screens__grid">
+    {screens.map((s) => (
+      <li><Image src={s.src} alt={s.alt} width={240} height={240} format="webp" quality={82} loading="lazy" /></li>
+    ))}
+  </ul>
+  <figcaption>Six of the 25 screens, rendered by the simulator from the same code that runs on the board.</figcaption>
+</figure>

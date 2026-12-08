@@ -1,58 +1,45 @@
-/* ============================================================
-   Tokens
-   ============================================================ */
-:root {
-  /* This page has one fixed palette and no dark variant, so say so. It opts out
-     of Chrome's Android auto-dark, and tells the UA which scrollbars and form
-     controls to draw.
+/* ---------- Tokens ---------- */
 
-     It does NOT stop user extensions such as Dark Reader, which override
-     computed styles by design and ignore this property — that is the user's
-     choice and not something to work around. */
-  color-scheme: only light;
-
-  /* Colour — cool paper, pine ink, one deep teal accent */
-  --paper:      #DDE1DA;
-  --paper-deep: #D2D7CE;
-  --ink:        #14201C;
-  --ink-soft:   #4C594F;
-  --ink-faint:  #7C877F;
-  --rule:       #B4BCB2;
-  --accent:     #1F5F73;
-  --accent-deep:#153F4D;
-
-  /* Type */
-  /* Astro emits these from the `fonts` config; fallbacks are baked in,
-     with metrics matched to reduce layout shift on first paint. */
-  --serif: var(--font-newsreader);
-  --sans:  var(--font-archivo);
-
-  --fs-xs:      0.78rem;
-  --fs-sm:      0.9rem;
-  --fs-base:    1.0625rem;
-  --fs-lg:      clamp(1.15rem, 1.05rem + 0.5vw, 1.3rem);
-  --fs-xl:      1.75rem;
-  --fs-2xl:     2.5rem;
-  --fs-display: clamp(2.75rem, 11vw, 6rem);
-
-  /* Space — 4px base */
-  --s-1: 0.25rem;
-  --s-2: 0.5rem;
-  --s-3: 0.75rem;
-  --s-4: 1rem;
-  --s-6: 1.5rem;
-  --s-8: 2rem;
-  --s-12: 3rem;
-  --s-16: 4rem;
-  --s-24: 6rem;
-
-  --measure: 64ch;
-  --hang: 1.6rem;
+@font-face {
+  font-family: 'Archivo';
+  src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
 }
 
-/* ============================================================
-   Reset
-   ============================================================ */
+:root {
+  /* Drawing-office palette: cool paper, graphite ink, one cobalt markup colour.
+     Cobalt only ever means "this is where the work is" (filled plates, needle,
+     arm) or "this goes somewhere" (links). */
+  --paper: #ECEEEA;
+  --plate: #F8F9F6;
+  --ink: #1C2226;
+  --graphite: #4E575C;
+  --rule: #BCC2BE;
+  --accent: #2443B8;
+  --accent-tint: #D9DFF4;
+
+  --sans: 'Archivo', system-ui, sans-serif;
+
+  /* Width is the hierarchy: expanded for names, normal for reading,
+     condensed for metadata. No caps, no monospace. */
+  --wide: 125%;
+  --semi: 112%;
+  --narrow: 82%;
+
+  --fs-sm: 0.875rem;
+  --fs-base: 1.0625rem;
+  --fs-md: 1.25rem;
+  --fs-lg: clamp(1.2rem, 1rem + 0.9vw, 1.6rem);
+  --fs-xl: clamp(2.5rem, 1.2rem + 6vw, 5.5rem);
+
+  --measure: 64ch;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; }
@@ -61,271 +48,373 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: var(--fs-base);
-  font-weight: 400;
-  line-height: 1.6;
-  font-optical-sizing: auto;
+  line-height: 1.55;
+  font-variant-numeric: lining-nums;
   text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, p, ol, ul, dl, figure { margin: 0; }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; }
 ol, ul { padding: 0; list-style: none; }
 
 a {
   color: var(--accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
-  transition: color 160ms ease-out;
 }
-a:hover { color: var(--accent-deep); }
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-::selection {
-  background: var(--accent);
-  color: var(--paper);
-}
-
-/* ============================================================
-   Shell
-   ============================================================ */
-.shell {
-  max-width: 46rem;
-  margin: 0 auto;
-  padding: var(--s-8) var(--s-6) var(--s-24);
-}
-
-@media (min-width: 48rem) {
-  .shell { padding: var(--s-16) var(--s-8) var(--s-24); }
-}
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 
 .skip {
   position: absolute;
-  left: -9999px;
-}
-.skip:focus {
-  left: var(--s-4);
-  top: var(--s-4);
-  z-index: 10;
+  left: 1rem;
+  top: -3rem;
+  padding: 0.5rem 0.75rem;
   background: var(--ink);
   color: var(--paper);
-  padding: var(--s-2) var(--s-4);
+  z-index: 10;
+}
+.skip:focus { top: 1rem; }
+
+/* ---------- Hero: the exploded stack ---------- */
+
+.hero {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 7vw, 5.5rem) var(--gutter) clamp(2.5rem, 6vw, 4.5rem);
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4rem);
 }
 
-/* ============================================================
-   Masthead — the primary entry
-   ============================================================ */
-.masthead {
-  padding-bottom: var(--s-12);
-  border-bottom: 1px solid var(--rule);
-}
-
-.masthead__headword {
-  font-family: var(--serif);
-  font-size: var(--fs-display);
-  font-weight: 500;
-  line-height: 0.95;
-  letter-spacing: -0.025em;
-  margin-bottom: var(--s-4);
-}
-
-.masthead__headword .syll {
-  color: var(--ink-faint);
-  font-weight: 300;
-}
-
-.masthead__line {
-  font-family: var(--sans);
-  font-size: var(--fs-sm);
-  color: var(--ink-soft);
-  letter-spacing: 0.01em;
-  margin-bottom: var(--s-8);
-}
-
-.masthead__pron {
-  font-family: var(--serif);
-  font-style: italic;
-  color: var(--ink-soft);
-}
-
-.masthead__class {
-  font-family: var(--serif);
-  font-style: italic;
-  color: var(--accent);
-}
-
-.masthead__senses > li {
-  padding-left: var(--hang);
-  text-indent: calc(-1 * var(--hang));
-  max-width: var(--measure);
-  margin-bottom: var(--s-4);
-  font-size: var(--fs-lg);
-  line-height: 1.55;
-}
-
-.sense-no {
-  font-family: var(--sans);
-  font-size: 0.7em;
-  font-weight: 600;
-  color: var(--accent);
-  vertical-align: 0.35em;
-  margin-right: 0.5em;
-}
-
-/* ============================================================
-   Sections
-   ============================================================ */
-.section {
-  padding-top: var(--s-16);
-}
-
-.section__mark {
-  font-family: var(--sans);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--ink-faint);
-  margin-bottom: var(--s-8);
-}
-
-/* Wide viewports only: the section label leaves the column and becomes a
-   marginal gloss, the way a reference book sets a running head. It anchors the
-   column against the left margin instead of letting it float in the middle of
-   a very wide screen, and it takes the one element that read closest to an
-   all-caps eyebrow label out of the reading column entirely.
-
-   72rem is the floor. The label sits 9rem wide at 2rem clear of the column, so
-   it needs (9 + 2)rem of margin; below 72rem it would crowd or leave the
-   viewport, and the label simply stays above its section instead. */
-@media (min-width: 72rem) {
-  .section { position: relative; }
-
-  .section__mark {
-    position: absolute;
-    left: calc(-9rem - var(--s-8));
-    top: 0.35rem;
-    width: 9rem;
-    margin-bottom: 0;
-    text-align: right;
-  }
-}
-
-/* ============================================================
-   Entry
-   ============================================================ */
-.entry {
-  padding-bottom: var(--s-12);
-  margin-bottom: var(--s-12);
-  border-bottom: 1px solid var(--rule);
-}
-.entry:last-child {
-  border-bottom: 0;
-  margin-bottom: 0;
-}
-
-.entry__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--s-3);
-  margin-bottom: var(--s-4);
-}
-
-.entry__headword {
-  font-family: var(--serif);
+.hero__name {
   font-size: var(--fs-xl);
+  font-stretch: var(--wide);
+  font-weight: 720;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.hero__lede {
+  margin-top: 1.25rem;
+  font-size: var(--fs-lg);
+  font-stretch: var(--semi);
   font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
+  line-height: 1.25;
+  max-width: 22ch;
 }
 
-.entry__headword a { text-decoration: none; color: var(--ink); }
-.entry__headword a:hover { color: var(--accent); text-decoration: underline; }
-
-.entry__class {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: var(--fs-base);
-  color: var(--accent);
+.hero__text {
+  margin-top: 1.25rem;
+  max-width: 46ch;
+  color: var(--graphite);
 }
 
-.entry__senses > li {
-  padding-left: var(--hang);
-  text-indent: calc(-1 * var(--hang));
-  max-width: var(--measure);
-  margin-bottom: var(--s-3);
+.hero__key { font-size: var(--fs-sm); font-stretch: var(--narrow); }
+
+.stack {
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
 }
 
-.entry__note {
-  max-width: var(--measure);
-  margin-top: var(--s-4);
+/* Assembly axis: the line the plates were pulled apart along. */
+.stack::before {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  bottom: 1.5rem;
+  left: calc(var(--plate-w) * 0.5);
+  border-left: 1px dashed var(--rule);
+}
+
+.stack { --plate-w: 6.5rem; }
+
+.stack__layer {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--plate-w) 1fr;
+  gap: 1rem;
+  align-items: start;
+  padding-block: 0.6rem;
+}
+
+.plate {
+  width: 100%;
+  height: auto;
+  margin-top: 0.15rem;
+  overflow: visible;
+}
+.plate__top { fill: var(--plate); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; }
+.plate__edge { fill: var(--rule); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; }
+.plate__edge--side { fill: #A9B0AC; }
+.plate__mark { fill: none; stroke: var(--graphite); stroke-width: 1.2; stroke-linecap: round; }
+.plate__mark circle { fill: var(--graphite); stroke: none; }
+.plate__mark .dash { stroke-dasharray: 10 7; stroke-width: 1.6; }
+
+.stack__name {
+  font-size: var(--fs-md);
+  font-stretch: var(--wide);
+  font-weight: 650;
+  line-height: 1.2;
+}
+.stack__line { margin-top: 0.2rem; max-width: 52ch; }
+.stack__refs {
+  margin-top: 0.3rem;
   font-size: var(--fs-sm);
-  color: var(--ink-soft);
-  font-style: italic;
+  font-stretch: var(--narrow);
+  color: var(--graphite);
 }
 
-.entry__stack {
-  font-family: var(--sans);
-  font-size: var(--fs-xs);
-  color: var(--ink-faint);
-  margin-top: var(--s-4);
-  letter-spacing: 0.02em;
+/* The one orchestrated moment: the stack starts assembled and comes apart. */
+@media (prefers-reduced-motion: no-preference) {
+  .plate { animation: explode 900ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+  .stack__text { animation: arrive 500ms ease-out both; animation-delay: calc(650ms + var(--i) * 70ms); }
+  .stack::before { animation: arrive 400ms ease-out 700ms both; }
+}
+@keyframes explode {
+  from { transform: translateY(calc(var(--i) * -4.1rem + var(--i) * 0.55rem)); }
+}
+@keyframes arrive { from { opacity: 0; } }
+
+@media (min-width: 40rem) {
+  .stack { --plate-w: 9rem; }
 }
 
-/* ============================================================
-   Colophon
-   ============================================================ */
-.colophon {
-  margin-top: var(--s-16);
-  padding-top: var(--s-8);
+@media (min-width: 64rem) {
+  .hero {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+    align-items: start;
+  }
+  .hero__intro { position: sticky; top: 3rem; }
+  .stack { --plate-w: 10.5rem; }
+}
+
+/* ---------- Sections ---------- */
+
+.shell {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 4rem;
+}
+
+.section {
+  border-top: 2px solid var(--ink);
+  padding-top: 1.25rem;
+  margin-bottom: clamp(3rem, 7vw, 5rem);
+}
+
+.section__title {
+  font-size: var(--fs-md);
+  font-stretch: var(--wide);
+  font-weight: 650;
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+/* ---------- Projects ---------- */
+
+.project {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: clamp(1.5rem, 4vw, 2.5rem);
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: 1.5rem;
+}
+.project:last-child { border-bottom: 0; }
+
+@media (min-width: 52rem) {
+  .project { grid-template-columns: 4rem minmax(0, 1fr); gap: 2rem; }
+  .project__body { display: grid; grid-template-columns: minmax(0, 42rem) minmax(0, 1fr); column-gap: 3rem; }
+  .project__body > * { grid-column: 1; }
+  .project__body > .screens, .project__body > .renders, .project__body > .pcb { grid-column: 1 / -1; }
+}
+
+/* Wide screens: the visuals sit beside the write-up (rules under each component). */
+
+
+.glyph { width: 100%; height: auto; overflow: visible; }
+.glyph__plate { fill: var(--plate); stroke: var(--graphite); stroke-width: 1; stroke-linejoin: round; }
+.glyph__plate.is-on { fill: var(--accent); stroke: var(--accent); }
+
+.project__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+
+.project__title {
+  font-size: var(--fs-lg);
+  font-stretch: var(--semi);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.project__status {
+  font-size: var(--fs-sm);
+  font-stretch: var(--narrow);
+  font-weight: 500;
+  color: var(--graphite);
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  margin-left: 0.5rem;
+  vertical-align: 0.15em;
+}
+.project__head .project__status { margin-left: 0; }
+
+.project__summary { margin-top: 0.6rem; max-width: var(--measure); font-size: var(--fs-md); line-height: 1.45; }
+
+.layers { margin-top: 1.25rem; max-width: var(--measure); }
+.layers__row {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.6rem;
   border-top: 1px solid var(--rule);
 }
+.layers dt {
+  font-stretch: var(--semi);
+  font-weight: 650;
+  color: var(--accent);
+}
 
-.colophon__list {
+@media (max-width: 30rem) {
+  .layers__row { grid-template-columns: 1fr; gap: 0.15rem; }
+}
+
+.project__note { margin-top: 1rem; max-width: var(--measure); color: var(--graphite); font-style: italic; }
+
+.project__foot {
+  margin-top: 1rem;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-6);
-  font-family: var(--sans);
+  gap: 0.4rem 1.5rem;
   font-size: var(--fs-sm);
-  margin-bottom: var(--s-8);
+  font-stretch: var(--narrow);
+}
+.project__stack { color: var(--graphite); max-width: 56ch; }
+.project__link { font-weight: 600; }
+
+/* ---------- Gauge screens: real renders, shown as the round panel ---------- */
+
+.screens { margin-top: 1.5rem; max-width: 40rem; }
+.screens__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.5rem, 2vw, 1rem);
+}
+.screens__grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+  background: #000;
+  box-shadow: 0 0 0 3px var(--ink), 0 0 0 4px var(--rule);
+}
+.screens figcaption {
+  margin-top: 0.9rem;
+  font-size: var(--fs-sm);
+  font-stretch: var(--narrow);
+  color: var(--graphite);
+}
+@media (min-width: 72rem) {
+  .project__body > .screens { grid-column: 2; grid-row: 1 / span 8; align-self: start; margin-top: 0.4rem; }
 }
 
-.colophon__note {
-  font-family: var(--sans);
-  font-size: var(--fs-xs);
-  color: var(--ink-faint);
-  max-width: var(--measure);
-  line-height: 1.7;
-}
-.colophon__note + .colophon__note { margin-top: var(--s-4); }
+/* ---------- Robot renders: kept on their own dark ground ---------- */
 
-/* ============================================================
-   The one orchestrated moment: the primary entry settles in
-   ============================================================ */
-@keyframes settle {
-  from { opacity: 0; transform: translateY(0.4rem); }
-  to   { opacity: 1; transform: none; }
+.renders { margin-top: 1.5rem; max-width: 40rem; }
+.renders img { display: block; width: 100%; height: auto; border-radius: 3px; background: #262A34; }
+.renders__grid {
+  margin-top: clamp(0.5rem, 1.5vw, 0.75rem);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.5vw, 0.75rem);
+}
+.renders__grid img { aspect-ratio: 4 / 3; object-fit: contain; }
+.renders figcaption {
+  margin-top: 0.9rem;
+  font-size: var(--fs-sm);
+  font-stretch: var(--narrow);
+  color: var(--graphite);
+}
+@media (min-width: 72rem) {
+  .project__body > .renders { grid-column: 2; grid-row: 1 / span 8; align-self: start; margin-top: 0.4rem; }
 }
 
-.masthead__headword,
-.masthead__line,
-.masthead__senses > li {
-  animation: settle 520ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
-}
-.masthead__line { animation-delay: 90ms; }
-.masthead__senses > li:nth-child(1) { animation-delay: 170ms; }
-.masthead__senses > li:nth-child(2) { animation-delay: 230ms; }
-.masthead__senses > li:nth-child(3) { animation-delay: 290ms; }
+/* ---------- Carrier board: still layout, 3D on request, schematic ---------- */
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+.pcb { margin-top: 1.5rem; max-width: 40rem; }
+.pcb__stage { position: relative; background: #262A34; border-radius: 3px; aspect-ratio: 1; overflow: hidden; }
+.pcb__still { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pcb__stage.is-3d .pcb__still { visibility: hidden; }
+.pcb__viewer { position: absolute; inset: 0; width: 100%; height: 100%; background: #262A34; --poster-color: transparent; }
+.pcb__open {
+  position: absolute;
+  left: 50%;
+  bottom: 0.9rem;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--plate);
+  background: var(--accent);
+  border: 0;
+  border-radius: 3px;
+  white-space: nowrap;
+  cursor: pointer;
 }
+.pcb__open:hover { background: #1B3594; }
+.pcb__open:disabled { cursor: progress; opacity: 0.85; }
+.pcb__drawings { margin-top: 0.75rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; align-items: start; }
+.pcb__drawings > img { display: block; width: 100%; height: auto; aspect-ratio: 1882 / 1628; object-fit: cover; border-radius: 3px; background: #262A34; }
+.pcb__schematic { display: block; text-decoration: none; }
+.pcb__schematic img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--rule); border-radius: 3px; }
+.pcb__schematic span {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-size: var(--fs-sm);
+  font-stretch: var(--narrow);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.pcb figcaption {
+  margin-top: 0.6rem;
+  font-size: var(--fs-sm);
+  font-stretch: var(--narrow);
+  color: var(--graphite);
+}
+@media (min-width: 72rem) {
+  .project__body > .pcb { grid-column: 2; grid-row: 1 / span 8; align-self: start; margin-top: 0.4rem; }
+}
+
+/* ---------- Plain lists: off the stack, experience ---------- */
+
+.plain { display: grid; gap: 1.75rem; max-width: 52rem; }
+@media (min-width: 52rem) {
+  .plain { padding-left: 6rem; }
+}
+.plain__title {
+  font-size: var(--fs-md);
+  font-stretch: var(--semi);
+  font-weight: 650;
+}
+.plain__item p { margin-top: 0.3rem; max-width: var(--measure); }
+.role__when {
+  font-size: var(--fs-sm);
+  font-stretch: var(--narrow);
+  color: var(--graphite);
+}
+
+/* ---------- Footer ---------- */
+
+.colophon {
+  border-top: 2px solid var(--ink);
+  padding-top: 1.5rem;
+  display: grid;
+  gap: 1rem;
+  max-width: 52rem;
+}
+.colophon__links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-weight: 600; }
+.colophon p { max-width: var(--measure); color: var(--graphite); }
+.colophon__small { font-size: var(--fs-sm); font-stretch: var(--narrow); }

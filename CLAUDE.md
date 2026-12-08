@@ -5,73 +5,54 @@ Engineer in Nairobi, Kenya. The site supports applications for **global remote
 Android engineering roles**. Its audience is a hiring manager in another
 timezone who has sixty seconds and no chance to talk to Keith first.
 
-Installed and building as of 2026-09-10 (Astro 7.3.2, Node 24, 0 npm
-advisories). Output is one page, 17KB raw / 5.4KB gzipped, zero client-side
-JavaScript, plus 212KB of self-hosted fonts and no third-party requests at all.
+Building as of 2026-12-08 (Astro 7.3.2, Node 24). One page, one self-hosted
+font file, no third-party requests at all. The only JavaScript is a ~2KB
+script for the carrier board's 3D view; model-viewer (~1MB with three.js) and
+the 1.1MB GLB load only when someone clicks "View the board in 3D".
 
-## Design direction — do not quietly redesign this
+## Design direction — the layer stack (since 2026-12-08)
 
-The site is structured as a **lexicon**: each project is a dictionary entry with
-a headword, an italic classifier, and numbered senses in a hanging indent. This
-is deliberate, and Keith reconfirmed it on 2026-09-10 against two alternatives
-(an exploded-assembly/workbench frame, and dropping the device entirely).
-Kamusi 2.0 earns it, and so does a long fantasy-reading habit — the appendix at
-the back of the book is the same object. The layout encodes the content rather
-than decorating it.
+Keith moved the site off the dictionary/lexicon device on 2026-12-08, once the
+hardware builds (gauge + daughterboard + companion app, tracked robot + its
+apps) overtook Kamusi as the lead story. He chose the **layer stack** over a
+technical-drawing frame, an instrument-cluster/dark Commerin look, and keeping
+the lexicon.
 
-The through-line the site argues, in Keith's own framing: he works a layer below
-where most people stop. Sensors rather than a vendor SDK, the lexicon data
-rather than the app over it, the board rather than the replacement unit, the
-printed part rather than the bought one.
+The argument the site makes: he builds Android apps *and the hardware they talk
+to*. Five layers, top to bottom — **App, Link, Firmware, Board, Body** — are a
+real physical order, which is what licenses drawing them as a stack.
 
-Constraints agreed with Keith:
-
-- **One bold idea only.** The masthead entry is it. Everything else stays quiet.
-  Keith asked on 2026-09-10 whether the wide side margins wanted doodles; the
-  answer was no, and the reasoning is worth keeping: doodles would be a second
-  bold idea, they encode nothing (the lexicon works because the form *is* the
-  content), they read as creative-portfolio against copy doing technical work,
-  and they would be invisible at 320px where the mobile-first pitch actually
-  lives. The margin instead carries a **marginal gloss** — the section label,
-  relocated there above 72rem. That is reference-book typography, costs no
-  bytes, and takes the one element closest to an eyebrow label out of the
-  reading column.
-- **No cream-and-terracotta.** Palette is cool grey-green paper (`--paper #DDE1DA`),
-  pine ink (`--ink #14201C`), one deep teal accent (`--accent #1F5F73`).
-- **Type:** Newsreader (variable serif, entries and body) and Archivo (sans, nav
-  and metadata). Two families, clearly distinct.
-- **Avoid the generated-page tells:** all-caps eyebrow labels, middle-dot meta
-  strings (`A · B · C`), monospace for small labels, `→` appended to links,
-  identical rounded cards with soft grey shadows, fade-and-slide-up on every
-  section.
-- **Motion:** exactly one orchestrated moment (the masthead settling in on load).
-  No scroll-triggered reveals. `prefers-reduced-motion` is respected.
-- **Numbered senses are justified** because dictionary senses genuinely are
-  enumerated. Do not add `01 / 02 / 03` markers anywhere the content is not a
-  real sequence.
-- **Performance is part of the brief.** Keith's expertise is offline-first
-  mobile; a heavy portfolio would contradict the pitch. Ship no client-side JS
-  unless there is a real reason. Target sub-second on a mid-range Android over a
-  congested mobile network.
-
-## Architecture
-
-```
-src/layouts/Base.astro       shell, Google Fonts, meta tags
-src/components/Entry.astro   one lexicon entry (headword, classifier, href, senses, note, stack)
-src/pages/index.astro        all content as arrays in frontmatter
-src/styles/global.css        tokens first, then layout
-```
-
-Content is data at the top of `index.astro`. Adding a project means adding an
-object to an array, not editing markup. Keep it that way.
+- **The one bold idea** is the hero: an exploded stack of five plates, each
+  marked with its layer's convention (inset screen, broken line, code lines,
+  traces + vias, CAD section hatching). Each plate links to the builds that
+  touch it. Motion: exactly one moment — the stack starts assembled and comes
+  apart on load. `prefers-reduced-motion` is respected.
+- **The stack glyph** beside every build is the index: filled cobalt plates =
+  layers he did work on. Each write-up is a `<dl>` keyed by layer, so the
+  structure encodes the content. Builds that do not sit on the stack (Longtail,
+  Reddit fine-tuning) go in "Off the stack" without a glyph — do not force them.
+- **Palette:** drawing-office. `--paper #ECEEEA`, `--plate #F8F9F6`,
+  `--ink #1C2226`, `--graphite #4E575C`, `--rule #BCC2BE`, one cobalt
+  `--accent #2443B8`. Cobalt means "work done here" or "this is a link". No
+  cream-and-terracotta, no black-and-acid.
+- **Type:** Archivo only, self-hosted variable with `wdth`. Width is the
+  hierarchy: 125% for names, 112% for titles, 100% for reading, 82% for
+  metadata. No all-caps labels, no monospace, no middle-dot meta strings, no
+  `→` on links.
+- **Gauge visuals are real renders** (`GaugeScreens`, from the simulator, which
+  runs the board's code), shown as discs. **Robot visuals are Keith's CAD
+  renders** (`RobotRenders`, sent 2026-12-08, in `src/assets/robot/`), kept on
+  their own dark ground; the caption says photos of the build are to follow.
+- **Performance is part of the brief:** no JS on load except the tiny 3D-view
+  trigger (keep it that way: anything heavy loads on interaction), one 90KB font (from @fontsource-variable/archivo@5.3.1, installed by the `prebuild` script so the lockfile stays untouched).
 
 ## Facts — get these right
 
 - Current role: Senior Mobile Engineer at Tappi (tappi.app). Previously GT Bank
   Kenya, then Enigma Consultancy.
-- **Target roles: Android Engineer.** The site leads with Android and Kotlin;
-  "mobile generalist" is not the pitch.
+- **Target roles (updated 2026-12-08):** Android engineering, now aimed at
+  connected-hardware, automotive and embedded-adjacent teams as well. The site
+  leads with "Android apps, and the hardware they talk to".
 - At Tappi he built **Tappi: Caller ID & Expenses** (exact store title) —
   `app.tappi.aicontactmanager`, 4.4 stars. Built from the ground up. MVVM with
   Hilt, Compose, local SQLite as the system of record with versioned migrations.
@@ -114,7 +95,7 @@ object to an array, not editing markup. Keep it that way.
 - Tappi tenure: Junior (Sep 2022) → Mid-level (Sep 2023) → Senior (Oct 2025).
   Shipped four Play Store apps: Tappi, MTN Thryve, MTN GoDigital, PBP Agent.
   Also built Tappi Link. Career start was Enigma, July 2021 — five years total.
-- Telemetri and Kamusi 2.0 are **personal** projects, not employer work.
+- Kamusi 2.0, the gauge and the robot are **personal** projects, not employer work.
 - Core stack: Kotlin, Java, Dart, Jetpack Compose, Flutter, Firebase, CI/CD,
   MVVM + Hilt, Retrofit/OkHttp, SQLite. Depth in fintech, payments integrations,
   offline-first architecture.
@@ -133,114 +114,96 @@ object to an array, not editing markup. Keep it that way.
   real-time systems. Speaks English, **Swahili** and Japanese — the Swahili is
   what makes Kamusi his to build rather than a project about someone else's
   language.
-- **Telemetri** — Keith's own driver-behaviour/trip telematics build, his
-  independent run at what Damoov does commercially. Confirmed 2026-09-14: the
-  **BLE link is built, not planned** — a second device in the car connects to
-  the handset and syncs the driving data it records. He has also **packaged the
-  whole thing as an SDK**, which is the sharper point: he did not just rebuild
-  what a vendor sells, he packaged it the way a vendor distributes it. Still an
-  ongoing project, hence the `in progress` classifier.
-- Telemetri stack **verified from the repo**, no longer inferred: Kotlin,
-  Coroutines, Hilt, Room, WorkManager, Retrofit/OkHttp, Play Services Location,
-  Gson, Timber, JUnit + Espresso. It is a real `com.android.library` module
-  (`com.commerin.telemetri.sdk`, minSdk 21) with `consumerProguardFiles` and a
-  separate `app` module consuming it — the SDK claim is solid. It is **not**
-  published to Maven Central or JitPack; there is no `maven-publish` block, so
-  do not imply it is distributable. The repo also carries written SDK docs
-  (`BACKGROUND_TELEMATICS_GUIDE.md`, `INSURANCE_SCORING_FORMULAS.md`,
-  `BUILD_CONFIG_GUIDE.md`), which is worth a sense if he wants one.
+- **Telemetri is removed from the site** at Keith's request (2026-12-08). Do
+  not bring it back, and never mention Damoov.
+- **Digital gauge** — verified from `Baranga69/gauge-display` (private) on
+  2026-12-08. Waveshare ESP32-S3 board with a 1.75" 466×466 round AMOLED
+  (CO5300); ESP-IDF 6.1 + LVGL 9.6; 25 swipeable screens; BLE link with passkey
+  pairing/bonding, protocol unit-tested in Kotlin (`app/protocol`) and C
+  (`display/src/link`). Android companion app (Kotlin, Compose) with a
+  background service that auto-starts when the display is in range; feeds
+  music, OsmAnd navigation, heading, tilt, calls, clock, brightness; builds the
+  display's C UI with the NDK for live previews. Rendering work: per-frame CPU
+  down 2–6×, boost screen 16 → 49–62 fps, horizon 12 → 27–29 fps
+  (`docs/rendering-performance.md`). Commerin dotted-wordmark intro screen.
+  **Engine data (Link ECU over CAN) and the on-board IMU are NOT connected yet**
+  — engine data and G-force are still simulated, hence the "on the bench"
+  status. The daughterboard is the gauge carrier board below. Screen renders on the site come from
+  `docs/screens/` in that repo.
+- **Gauge carrier board** — Keith's first PCB (Keith, 2026-12-08). 46 mm round,
+  4-layer, fits behind the gauge on its three brass standoffs. Version 1 did
+  everything he designed it to do with **no bodge wires or rework** (Keith,
+  2026-12-08; he only soldered on the header and pins to the display); two
+  weeks from no PCB experience; bring-up
+  tests and checklist done, passing data on the bench; not yet in the car.
+  From the schematic + BOM (`ESP32-Auto-PCB_v36`): 12 V in through a 1812L110
+  resettable fuse, SMBJ24CA TVS, SS34 Schottky (reverse polarity); LMR16010
+  buck → 5 V (22 µH SRN5040, R1 56.2k / R2 10k feedback, SS36 catch diode);
+  SN65HVD230 CAN transceiver with PESD1CAN ESD and 120 Ω termination behind a
+  0 Ω link (R4 AC1206JR-130RL is 0 Ω); illumination line via R5/D5 into a PC817
+  optocoupler → ILL_OUT; JST S5B-XH harness (12V, CANH, CANL, GND, ILL);
+  8-pin header to the Waveshare board (5V, GND, 3V3, …, CAN_TX, CAN_RX,
+  ILL_OUT); TP1–3. Fusion 360, SnapEDA footprints, made at PCBWay. Assets:
+  `src/assets/pcb/` (layout, schematic), `public/pcb/` (full schematic,
+  `carrier-assembly.glb`: his colour STL of the carrier — per-face colours
+  decoded from the Materialise attribute bytes, one material per colour, the
+  green soldermask recoloured to the real board's purple — posed under
+  Waveshare's ESP32-S3-Touch-AMOLED-1.75 STL, rotated so the mounting holes
+  and 8-pin header line up; the gap between boards is approximate). Keith
+  confirmed (2026-12-08) R4 is the 0 Ω termination link and the optocoupler
+  input is the **dash dimmer**. The still is his photo of the assembled v1
+  board in its PCBWay panel (`src/assets/pcb/photo.jpg`).
+- **Tracked robot ("Ripsaw")** — verified from `Baranga69/robot-controller`
+  (private) on 2026-12-08. Android app (Kotlin, Compose) builds its controls
+  from a manifest the robot sends; BLE primary link (GATT, newline-delimited
+  JSON, MTU 247), Wi-Fi WebSocket fallback + OTA. ESP32-CAM bridge (BLE/Wi-Fi,
+  servos, lamp) talks to an Arduino Nano (tracks, arm motor, LEDs, battery,
+  watchdog) over UART 38400 with a binary framing tested against garbage and
+  all single-bit flips. Link loss stops the tracks within ~0.5 s and flashes
+  hazards. Hardware: DRV8833 #1 tracks, #2 arm motor; MP1584 bucks at 5 V
+  (logic) and 6 V (MG90S bucket/claw servos); duty capped from pack voltage
+  for 6 V N20s on 8.4 V. **Per HANDOFF.md (2026-11-23) nothing had run on the
+  real robot yet** — the site claims tests against a simulated robot only. Arm,
+  bucket and claw are not fitted yet. Power: 2S2P pack of 4× 13350 cells with
+  BMS + USB-C charger. Body (from Keith's CAD renders, 2026-12-08):
+  Ripsaw-style hull, roof rack, camera dome, four-light bar, printed grouser
+  track links pinned together, drive sprocket, road wheels on sprung swing
+  arms. **Road-wheel suspension** (Keith, 2026-12-08): after trying 3D-printing
+  filament, metal rods and matchsticks, it is made from pen springs and nails.
+  The pen spring sits over the nail's shaft and the nail is the shock tower; its
+  head captures the spring. Filament and matchsticks had no head, so the spring
+  slid off. Why metal rods failed is not stated — do not invent it. Which CAD tool made the renders is not confirmed — do not name one.
+  Wiring diagram published at `public/robot-wiring-v3.pdf` (identical to the
+  repo's `hardware/wiring_v3.pdf`).
+- **Mazda Verisa parts**: coolant reservoir cap, washer tank cap, right-hand
+  door sail garnish mirrored from the left, modelled in Fusion 360 for the A1.
+- **Commerin** is Keith's engineering/electronics brand (Commerin Limited).
 - **TelematicsApp-Android** — a fork of Damoov's open-source Zenroad app, NOT
   Keith's own work. Never present it as his.
-- **Kamusi 2.0** — digitising Swahili definitions into a structured lexicon.
-  Motivation: English speakers have a good dictionary in every app store;
-  Swahili has no genuinely ubiquitous one.
+- **Kamusi 2.0** — Swahili-first dictionary. **Verified from the repo
+  2026-12-08** (the old site said Kotlin + SQLite/FTS; that was wrong): monorepo
+  with a Flutter mobile app, FastAPI + SQLAlchemy over one PostgreSQL database
+  (public and admin routers separated, visibility enforced server-side), and a
+  Next.js admin panel for review. ~3,800 lexemes ingested from Wiktionary via
+  wiktextract; ~500 AI-drafted Swahili definitions generated offline, hidden
+  until approved. Motivation: English speakers have a good dictionary in every
+  app store; Swahili has no genuinely ubiquitous one.
 - **Longtail** — boat simulator built on one mechanic: thrust and steering are
   the same input, so you cannot turn without accelerating. Three prototypes:
   2D top-down, Three.js 3D, multi-engine variant.
 - **Reddit fine-tuning** — QLoRA on open-weight models. r/changemyview is the
   useful corpus because the delta system labels which arguments actually moved
   someone.
-- Off-screen: a home workshop — Bambu Lab A1, soldering rework station, tools, a
-  desk for Fusion 360. **Three years of 3D printing.** Ongoing robot builds
-  integrating several microcontrollers, with kinematics that have to be got
-  right; the thread he draws is uniting separate systems into one working
-  object. Collapsed on 2026-09-14 from three one-sense entries (Rework station /
-  Water pistol / Soil survey rig) into a single `Workshop` entry — they were
-  fragments of the same room and read as leftovers. The old water-pistol detail
-  (three revisions, stubbornness about avoiding a pump, diaphragm pump in the
-  end) is in git history if a concrete example is ever wanted back.
-- The column is 46rem with a 64ch measure, giving 65–71 characters per line.
-  That is deliberate and near-optimal; the wide side margins are a *consequence*
-  of a correct measure, not a mistake. Do not widen the column to fill them.
-- Reads a lot of fantasy. This is why the colophon mentions appendices; it is
-  the honest second justification for the lexicon device.
 
 ## Open tasks
 
-Source of record for employment history and the Tappi app is
-`../baranga_resume_3.07.2026.pdf` (dated 3 July 2026). The same directory holds
-Keith's passport, ID and a bank card — **never read or reference those.**
-
-Blocked on Keith — do not invent any of these:
-
-1. **Telemetri's BLE claim is unverified and is currently OFF the page.** Keith
-   says the in-car device is built; the linked public repo does not show it.
-   Verified 2026-09-14 against github.com/Baranga69/Telemetri (last push
-   2025-09-17): Bluetooth appears only as device-state reporting —
-   `BluetoothAdapter.getDefaultAdapter()?.isEnabled` in `DeviceStateService.kt`,
-   `TRANSPORT_BLUETOOTH` for identifying network transport, and a
-   `BLUETOOTH_SCAN_RESULTS` enum case in `SensorData.kt`. Manifest declares
-   `BLUETOOTH_CONNECT` but **no `BLUETOOTH_SCAN` and no `bluetooth_le`
-   feature**, and there is no GATT client, scanning or pairing anywhere. The
-   entry links that repo, so a reader can check. Restore the sense only once he
-   says where the BLE code actually lives.
-2. The `Rework station` bench entry is paraphrased from chat. Confirm, and get a
-   specific robot or IoT build worth naming.
-3. Consider whether the `Workshop` entry wants one concrete build named. It
-   currently describes a practice rather than an artefact, which is the trade
-   made when the three fragments were merged.
-4. **Kamusi case study page.** Highest-value remaining work. Should cover noun
-   classes and Bantu morphology in the schema, where the source definitions came
-   from, and whether forms are derived or stored. Ask before writing — the
-   technical detail must come from Keith.
-
-Unblocked:
-
-7. Deploy is wired: `.github/workflows/deploy.yml` builds on push to `main`,
-   Pages source is "GitHub Actions". Live at **https://baranga.works** via a
-   custom domain, which is a domain root — so `astro.config.mjs` sets **no**
-   `base`. Setting one 404s every asset and drops the page to Georgia/Arial.
-8. **Decide whether `opsz` stays.** It is 66KB — 58% of the 112KB roman file —
-   and narrowing its range saves almost nothing, so the choice is binary. It is
-   the difference between a masthead that looks typeset at 96px and one that
-   looks scaled up from body copy. Currently kept. See the note below.
-
-Done 2026-09-10:
-
-- **Astro 5.18.2 → 7.3.2.** No code changes were needed; 0 advisories.
-- **Fonts self-hosted**, built by `scripts/build-fonts.py`. Astro's
-  `fontProviders.google()` was tried first and rejected: unifont resolves only
-  the `wght` axis, which killed `opsz` and silently disabled optical sizing. The
-  local provider with explicitly-requested axes is the workaround, and it also
-  buys metric-matched fallbacks that cut swap-time layout shift.
-- All three latin-ext slices dropped (~84KB that never painted). The italic one
-  looked necessary but was not: **Newsreader has no IPA coverage beyond ŋ** —
-  ɑ, ː, ˈ and ɡ are not drawn in the typeface at any weight or style. That slice
-  bought one glyph and split the pronunciation across two faces. Without it the
-  whole IPA string renders coherently from a single system fallback.
-- Masthead pronunciation confirmed by Keith on 2026-09-10: **/bɑːˈrɑːŋɡɑ/**.
-  Note it deliberately carries no syllable dots; the headword keeps its own.
-
-- Files moved out of the flat `files/` directory into the `src/` tree the docs
-  describe; imports resolve; `npm install`, `dev` and `build` all clean.
-- Verified Newsreader carries the `opsz` axis (6–72) and that
-  `font-optical-sizing: auto` is measurably active — normalized glyph width
-  moves from 5.59 at 12px to 5.41 at 96px, and pins flat at 4.86 under `none`.
-- 320px: no horizontal overflow, headword clamps to 44px. `--fs-lg` was made
-  fluid because the masthead senses at 20.8px pushed sense 3 to eight lines
-  before any work was visible.
-- Keyboard focus order: 9 stops, DOM order matches visual order, no `tabindex`
-  overrides. Skip-link copy changed to match the renamed section.
+1. **Robot first drive**: once it has run on the hardware, say so; until then
+   the site claims only simulated-robot testing.
+2. **Photos/video** of the gauge in hand, the daughterboard and the built robot
+   (the robot currently shows CAD renders).
+3. Whether to make `gauge-display` / `robot-controller` public so they can be
+   linked.
+4. **Kamusi case study** (noun classes, Bantu morphology in the schema). Ask first.
 
 ## Working style
 

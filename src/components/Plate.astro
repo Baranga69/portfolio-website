@@ -1,0 +1,37 @@
+---
+/**
+ * One plate of the hero's exploded stack. The marking on each top face uses
+ * the convention for that layer: an inset screen for the app, a broken line
+ * for the link, lines of code for firmware, traces and vias for the board, and
+ * CAD section hatching for the body — a cut through solid material.
+ */
+const { kind } = Astro.props;
+const top = 'M28 1 H221 L193 37 H1 Z';
+---
+
+<svg class="plate" viewBox="0 0 222 46" aria-hidden="true">
+  <defs>
+    <clipPath id={`clip-${kind}`}><path d={top} /></clipPath>
+  </defs>
+  <path class="plate__edge" d="M1 37 H193 V45 H1 Z" />
+  <path class="plate__edge plate__edge--side" d="M193 37 L221 1 V9 L193 45 Z" />
+  <path class="plate__top" d={top} />
+  <g class="plate__mark" clip-path={`url(#clip-${kind})`}>
+    {kind === 'app' && <path d="M60 8 H178 L162 30 H44 Z" />}
+    {kind === 'link' && <path class="dash" d="M18 19 H204" />}
+    {kind === 'firmware' && (
+      <path d="M48 10 H120 M42 16 H150 M38 22 H104 M50 28 H132" />
+    )}
+    {kind === 'board' && (
+      <>
+        <path d="M30 12 H90 L100 20 H170 M40 28 H110 L120 20 M150 10 L140 28" />
+        <circle cx="30" cy="12" r="2.4" /><circle cx="170" cy="20" r="2.4" />
+        <circle cx="40" cy="28" r="2.4" /><circle cx="150" cy="10" r="2.4" />
+      </>
+    )}
+    {kind === 'body' &&
+      Array.from({ length: 16 }, (_, i) => (
+        <path d={`M${i * 16 - 10} 40 L${i * 16 + 20} 0`} />
+      ))}
+  </g>
+</svg>
