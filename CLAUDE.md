@@ -198,7 +198,9 @@ real physical order, which is what licenses drawing them as a stack.
   2S2P with a balance board and a USB-C charging board (boards sourced, the
   build his), in a housing he designed and printed with the cells in a 2×2
   grid and a magnet-retained front plate. Do not claim cell testing or
-  capacity figures he has not given. Body (from Keith's CAD renders, 2026-12-08):
+  capacity figures he has not given. Next (Keith, 2026-12-08): the rest of
+  the cells are planned for packs in custom lanterns and lamps, once parts are
+  sourced. Body (from Keith's CAD renders, 2026-12-08):
   Ripsaw-style hull, roof rack, camera dome, four-light bar, printed grouser
   track links pinned together, drive sprocket, road wheels on sprung swing
   arms. **Road-wheel suspension** (Keith, 2026-12-08): after trying 3D-printing
