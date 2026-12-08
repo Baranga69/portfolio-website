@@ -117,6 +117,11 @@ real physical order, which is what licenses drawing them as a stack.
 - **Target roles (updated 2026-12-08):** Android engineering, now aimed at
   connected-hardware, automotive and embedded-adjacent teams as well. The site
   leads with "Android apps, and the hardware they talk to".
+- **Tappi the company** is an AI-powered reputation and loyalty platform for
+  businesses (tappi.app). Keith's app is **not** a payments product: it is a
+  **money manager and organiser** — never say "software people use to move
+  money" (corrected by Keith, 2026-12-08). The Experience entry lists his three
+  Tappi roles newest first, from the 14 Sep 2026 CV.
 - At Tappi he built **Tappi: Caller ID & Expenses** (exact store title) —
   `app.tappi.aicontactmanager`, 4.4 stars. Built from the ground up. MVVM with
   Hilt, Compose, local SQLite as the system of record with versioned migrations.

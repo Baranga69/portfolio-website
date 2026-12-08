@@ -81,7 +81,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; }
+h1, h2, h3, h4, p, ol, ul, dl, dd, figure { margin: 0; }
 ol, ul { padding: 0; list-style: none; }
 
 a {
@@ -643,6 +643,25 @@ a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
   font-stretch: var(--narrow);
   color: var(--graphite);
 }
+
+/* Promotions inside one employer: a real sequence, newest first, hung off a
+   vertical rule with a dot per role. */
+.steps { margin-top: 1rem; display: grid; gap: 1.1rem; border-left: 2px solid var(--rule); padding-left: 1.25rem; }
+.steps__item { position: relative; }
+.steps__item::before {
+  content: '';
+  position: absolute;
+  left: calc(-1.25rem - 6px);
+  top: 0.45em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--accent);
+}
+.steps__item:first-child::before { background: var(--accent); }
+.steps__role { font-size: var(--fs-base); font-stretch: var(--semi); font-weight: 650; }
+.steps__item p { margin-top: 0.2rem; max-width: var(--measure); }
 
 /* ---------- Footer ---------- */
 

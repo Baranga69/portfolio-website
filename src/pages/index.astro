@@ -63,7 +63,7 @@ const projects = [
     status: 'at Tappi',
     drawing: 'tappi',
     summary:
-      'A caller ID and expense manager for small businesses: who is calling, and what the money did. Built from the ground up; around ten thousand installs, two thousand of them opening it on any given day.',
+      'A money manager and organiser for small businesses: it pulls transactions in from several payment sources, sorts income from spending, reconciles the two, shows who is calling, and answers questions about the money in a chat. I led it from the first line to the Play Store; around ten thousand installs, two thousand of them opening it on any given day.',
     layers: {
       app: 'Local-first for privacy, not just for patchy networks. Transactions are parsed and classified on the handset by regex, heuristics and rules, and stay there. On-device SQLite is the system of record, with the schema design and versioned migrations that implies. Unit tests cover essentially every feature, and CI runs them on every build.',
       link: 'A chat assistant, also mine. An orchestration layer hands DeepSeek the question and the app\'s tool definitions and asks it one thing: which tool to run. The tool runs locally and the app draws the answer as a chart. The model never receives a figure, so it is never in a position to invent one.',
@@ -156,8 +156,25 @@ const roles = [
   {
     org: 'Tappi',
     href: 'https://tappi.app',
-    when: '2022 to now',
-    text: 'Junior to Senior Mobile Engineer in three years, Java first and then Kotlin. Four Android apps on the Play Store along the way (Tappi, MTN Thryve, MTN GoDigital, PBP Agent), Tappi Link and internal tools in Flutter, and the Firebase CI/CD that ships them. Now the senior reference for architecture reviews.',
+    when: 'September 2022 to now',
+    text: 'Junior to Senior Mobile Engineer in three years, Java first and then Kotlin.',
+    steps: [
+      {
+        role: 'Senior Mobile Engineer',
+        when: 'October 2025 to now',
+        text: 'Lead Tappi: Caller ID & Expenses, above, including the payment reconciliation and the chat assistant. Tightened the CI/CD so releases ship faster and more safely, and act as the senior reference in architecture reviews and long-term maintainability decisions.',
+      },
+      {
+        role: 'Mid-level Mobile Engineer',
+        when: 'September 2023 to October 2025',
+        text: 'Released and maintained four Android apps on the Play Store: Tappi, MTN Thryve, MTN GoDigital and PBP Agent. Built Tappi Link and internal tools in Flutter for Android and iOS, set up the Firebase pipelines that build, test and deploy them, and reviewed the team\'s pull requests.',
+      },
+      {
+        role: 'Junior Mobile Engineer',
+        when: 'September 2022 to September 2023',
+        text: 'Cleared more than 50,000 lines of legacy code out of the enterprise app as the product changed, built features for it in Java, and wrote the in-house apps field agents and sales teams used to sign merchants up to the platform.',
+      },
+    ],
   },
   {
     org: 'GT Bank Kenya',
@@ -182,7 +199,8 @@ const roles = [
       <p class="hero__lede">I build Android apps, and the hardware they talk to.</p>
       <p class="hero__text">
         Senior Mobile Engineer at <a href="https://tappi.app" rel="noopener">Tappi</a> in
-        Nairobi, mostly on software people use to move money. Off the clock, the rest of
+        Nairobi, where I build Tappi: Caller ID &amp; Expenses, a money manager and organiser
+        that keeps people's financial records on their own phone. Off the clock, the rest of
         the stack: the firmware, the board and the printed parts that hold it together.
         Hardware goes out under Commerin, my engineering brand.
       </p>
@@ -252,6 +270,17 @@ const roles = [
             </h3>
             <p class="role__when">{r.when}</p>
             <p>{r.text}</p>
+            {r.steps && (
+              <ol class="steps" reversed>
+                {r.steps.map((st) => (
+                  <li class="steps__item">
+                    <h4 class="steps__role">{st.role}</h4>
+                    <p class="role__when">{st.when}</p>
+                    <p>{st.text}</p>
+                  </li>
+                ))}
+              </ol>
+            )}
           </div>
         ))}
       </div>
