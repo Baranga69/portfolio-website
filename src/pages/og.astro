@@ -1,0 +1,29 @@
+---
+/* The link-preview card (1200 x 630), rendered here and screenshotted into
+   public/og.png by scripts/make-og-image.py. Not linked from the site. */
+import Base from '../layouts/Base.astro';
+import BenchSketch from '../components/BenchSketch.astro';
+---
+
+<Base title="Keith Baranga — link preview" description="Link preview card" noindex>
+  <div class="og">
+    <div class="og__text">
+      <p class="og__name">Keith Baranga</p>
+      <p class="og__lede">Android apps, and the hardware they talk to.</p>
+      <p class="og__meta">Senior Mobile Engineer, Nairobi. Open to remote roles.</p>
+    </div>
+    <BenchSketch />
+  </div>
+</Base>
+
+<style is:global>
+  html, body { margin: 0; }
+  .skip { display: none; }
+  .og { width: 1200px; height: 630px; box-sizing: border-box; padding: 64px 72px; display: grid;
+        grid-template-columns: 430px 1fr; gap: 40px; align-items: center; }
+  .og__name { margin: 0; font-size: 76px; line-height: 0.95; font-stretch: 125%; font-weight: 720; letter-spacing: -0.02em; }
+  .og__lede { margin: 28px 0 0; font-size: 32px; line-height: 1.2; font-stretch: 112%; font-weight: 500; }
+  .og__meta { margin: 24px 0 0; font-size: 20px; color: var(--graphite); padding-left: 14px; border-left: 4px solid var(--accent); }
+  .og .bench { max-width: none; margin: 0; }
+  .og .bench * { animation: none !important; }
+</style>

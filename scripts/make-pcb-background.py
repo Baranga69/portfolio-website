@@ -2,8 +2,12 @@
 (45-degree traces, vias, SOIC/QFN footprints, 0603 pads, a header row) for the
 page background. Traces that leave one edge re-enter at the same point on the
 opposite edge, so the tile repeats without seams. Run: python3 scripts/make-pcb-background.py"""
+import sys
 S = 640
-INK = '#1C2226'
+# Light tile by default; `--dark` writes the night-mode tile (pale ink, dark drill holes).
+DARK = '--dark' in sys.argv
+INK = '#E7E9E4' if DARK else '#1C2226'
+HOLE = '#121418' if DARK else '#ECEEEA'
 traces = [
     # three-trace bus wrapping left-right
     [(0, 96), (176, 96), (216, 136), (384, 136), (424, 96), (640, 96)],
@@ -39,7 +43,7 @@ out.append(g)
 for x, y in vias:
     out.append(f'<circle cx="{x}" cy="{y}" r="5" fill="none" stroke="{INK}" stroke-opacity=".08" stroke-width="3"/>')
 # QFN 48 x 48 at (152..216, 304..368)
-out.append('<rect x="160" y="312" width="48" height="48" rx="2" fill="none" stroke="#1C2226" stroke-opacity=".07" stroke-width="1.5"/>')
+out.append(f'<rect x="160" y="312" width="48" height="48" rx="2" fill="none" stroke="{INK}" stroke-opacity=".07" stroke-width="1.5"/>')
 out.append('<rect x="172" y="324" width="24" height="24" rx="1"/>')
 for i in range(5):
     o = 318 + i * 9
@@ -47,7 +51,7 @@ for i in range(5):
             f'<rect x="{166 + i * 9}" y="304" width="4" height="7"/>',
             f'<rect x="{166 + i * 9}" y="361" width="4" height="7"/>']
 # SOIC-8 at (470..522, 252..300)
-out.append('<rect x="470" y="250" width="52" height="52" rx="2" fill="none" stroke="#1C2226" stroke-opacity=".07" stroke-width="1.5"/>')
+out.append(f'<rect x="470" y="250" width="52" height="52" rx="2" fill="none" stroke="{INK}" stroke-opacity=".07" stroke-width="1.5"/>')
 out.append('<circle cx="478" cy="258" r="2"/>')
 for i in range(4):
     y = 256 + i * 12
@@ -59,8 +63,9 @@ for x, y, rot in [(230, 484, 0), (450, 346, 90), (120, 180, 0), (380, 560, 0), (
 # header row, round pads with drill
 for i in range(6):
     x = 420 + i * 22
-    out.append(f'<circle cx="{x}" cy="566" r="8"/><circle cx="{x}" cy="566" r="3.5" fill="#ECEEEA" fill-opacity="1"/>')
-out.append('<rect x="408" y="554" width="134" height="24" rx="2" fill="none" stroke="#1C2226" stroke-opacity=".06" stroke-width="1.2"/>')
+    out.append(f'<circle cx="{x}" cy="566" r="8"/><circle cx="{x}" cy="566" r="3.5" fill="{HOLE}" fill-opacity="1"/>')
+out.append(f'<rect x="408" y="554" width="134" height="24" rx="2" fill="none" stroke="{INK}" stroke-opacity=".06" stroke-width="1.2"/>')
 out.append('</g></svg>')
-open('src/assets/pcb-bg.svg', 'w').write('\n'.join(out))
-print('wrote src/assets/pcb-bg.svg')
+name = 'src/assets/pcb-bg-dark.svg' if DARK else 'src/assets/pcb-bg.svg'
+open(name, 'w').write('\n'.join(out))
+print('wrote', name)

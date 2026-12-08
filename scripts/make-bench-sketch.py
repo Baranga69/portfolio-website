@@ -4,10 +4,20 @@ dash offset; groups carry --d (start time) and elements --k (order within the
 group), so the scene builds itself back to front. Run:
     python3 scripts/make-bench-sketch.py
 Classes: o = outline ink, a = purple accent, f = paper fill (occludes what is
-behind it), r = light ray, dot = filled dot (fades rather than draws)."""
+behind it), r = light ray, dot = filled dot (fades rather than draws).
+Groups given an href become links to the build they belong to (the monitors,
+the printer, the rework station, the power supply). The cats breathe and flick
+their tails (classes cat-breathe, cat-tail; motion in global.css)."""
 
 groups = []
-def g(delay, items, cls=''): groups.append((delay, items, cls))
+def g(delay, items, cls='', href=None, label=None):
+    groups.append((delay, items, cls, href, label))
+
+def first_x(el):
+    """The first x coordinate in an element, to split a group left from right."""
+    import re
+    m = re.search(r'(?:\bx|\bcx)="([\d.]+)"|\bd="M\s*([\d.]+)', el)
+    return float(m.group(1) or m.group(2))
 
 # 1. floor, desk, legs, under-desk drawers
 g(0.2, [
@@ -71,9 +81,12 @@ mon += ['<rect x="327" y="130" width="12" height="4" rx="2"/>', '<circle cx="333
         '<path d="M455 150 h20 M455 156 h14 M455 178 h18 M455 184 h10"/>',
         '<circle class="a" cx="431" cy="165" r="19"/>',
         '<path class="a" d="M418 158 H430 L436 152 H444 M420 170 H428 L434 176 H442 M431 146 V184"/>']
-g(1.4, mon)
+g(1.4, [m for m in mon if first_x(m) < 382], href='#tappi',
+  label='The code on screen: Tappi, Caller ID and Expenses')
+g(1.5, [m for m in mon if first_x(m) >= 382], href='#carrier',
+  label='The board layout on screen: the gauge carrier board')
 # 5. the 3D printer at the back right: a bed-slinger with spool on top
-g(1.8, [
+g(1.8, href='#parts', label='The 3D printer: printed replacement parts', items=[
     '<rect class="o" x="488" y="232" width="132" height="18" rx="3"/>',
     '<rect x="496" y="224" width="108" height="6" rx="1"/>',
     '<rect class="o" x="494" y="98" width="12" height="134" rx="1"/>',
@@ -95,9 +108,9 @@ g(1.9, [
     '<circle class="o" cx="514" cy="80" r="17"/>', '<circle cx="514" cy="80" r="13"/>', '<circle cx="514" cy="80" r="5"/>',
     '<path d="M514 75 V67 M518.3 82.5 L525.3 86.5 M509.7 82.5 L502.7 86.5"/>',
     '<circle class="a" cx="514" cy="65" r="1.2"/>',
-], cls='spool')
+], cls='spool', href='#parts', label='The 3D printer: printed replacement parts')
 # 6. rework station: soldering iron + hot-air combo, iron in its spiral stand
-g(2.2, [
+g(2.2, href='#carrier', label='The rework station: the gauge carrier board', items=[
     '<rect class="o" x="96" y="206" width="84" height="44" rx="3"/>',
     '<rect x="102" y="212" width="32" height="12" rx="1"/>', '<rect x="140" y="212" width="32" height="12" rx="1"/>',
     '<path class="a" d="M107 218 h8 M118 218 h10 M145 218 h10 M158 218 h8"/>',
@@ -118,7 +131,7 @@ g(2.2, [
     '<rect x="186" y="237" width="12" height="6" rx="1"/>', '<path class="a" d="M188 240 c2 -2 4 2 6 0 s3 -1 3 0"/>',
 ])
 # 7. bench power supply with leads to a board on the desk
-g(2.6, [
+g(2.6, href='#gauge', label='The bench power supply: the digital gauge on the bench', items=[
     '<rect class="o" x="220" y="208" width="62" height="42" rx="3"/>',
     '<rect x="226" y="214" width="22" height="11" rx="1"/>', '<rect x="254" y="214" width="22" height="11" rx="1"/>',
     '<path class="a" d="M230 219 h14 M258 219 h14"/>',
@@ -193,13 +206,17 @@ g(4.4, [
     '<path class="o f" d="M160 336 L160 325 L166 332 Z"/>', '<path class="o f" d="M170 332 L176 325 L176 336 Z"/>',
     '<path d="M163 342 q2 1.5 4 0 M170 342 q2 1.5 4 0"/>',
     '<path d="M168 345 v1.5 M156 344 h-6 M156 347 l-5 2 M180 344 h6 M180 347 l5 2"/>',
+], cls='cat-breathe')
+g(4.5, [
     '<path class="o f" d="M156 350 c0 -4 7 -4 7 0 M173 350 c0 -4 7 -4 7 0"/>',
     '<path class="o f" d="M546 402 C538 382 542 362 556 354 C570 362 574 382 566 402 Z"/>',
     '<circle class="o f" cx="556" cy="346" r="9"/>',
     '<path class="o f" d="M548 342 L548 331 L554 338 Z"/>', '<path class="o f" d="M558 338 L564 331 L564 342 Z"/>',
     '<path d="M552 345 h1.5 M559 345 h1.5 M556 349 v1.5 M545 348 h-6 M567 348 h6"/>',
-    '<path d="M566 400 C582 400 588 386 580 378"/>',
     '<path d="M552 392 v10 M560 392 v10"/>',
+])
+g(4.7, ['<path class="o" d="M566 400 C582 400 588 386 580 378"/>'], cls='cat-tail')
+g(4.8, [
     '<rect class="o" x="470" y="14" width="70" height="44" rx="1"/>',
     '<circle class="a" cx="505" cy="14" r="2"/>',
     '<text class="t" x="478" y="30">Fur</text>',
@@ -210,8 +227,10 @@ g(4.4, [
 ])
 
 out = []
-for d, items, cls in groups:
+for d, items, cls, href, label in groups:
     c = f' class="{cls}"' if cls else ''
+    if href:
+        out.append(f'  <a class="hot" href="{href}" aria-label="{label}"><title>{label}</title>')
     out.append(f'  <g{c} style="--d:{d}s">')
     for k, el in enumerate(items):
         tag = el.replace('<', '', 1)
@@ -221,6 +240,8 @@ for d, items, cls in groups:
             extra = ' pathLength="1"' + extra
         out.append('    <' + name + extra + ' ' + tag.split(' ', 1)[1])
     out.append('  </g>')
+    if href:
+        out.append('  </a>')
 
 astro = f"""---
 /* The workbench, drawn in lines: rework station (iron + hot air), bench power
@@ -231,9 +252,9 @@ astro = f"""---
    animation lives in global.css (.bench). */
 ---
 
-<svg class="bench" viewBox="0 0 640 410" role="img" aria-label="Line sketch of my workbench: a soldering and hot-air rework station, a bench power supply, parts drawers on a shelf, a 3D printer at the back, two monitors, a studio light on a tripod, me at the bench with my back turned, my two cats, and a poster on the wall that says Fur friendly">
+<svg class="bench" viewBox="0 0 640 410" role="group" aria-label="Line sketch of my workbench: a soldering and hot-air rework station, a bench power supply, parts drawers on a shelf, a 3D printer at the back, two monitors, a studio light on a tripod, me at the bench with my back turned, my two cats, and a poster on the wall that says Fur friendly">
 {chr(10).join(out)}
 </svg>
 """
 open('src/components/BenchSketch.astro', 'w').write(astro)
-print('wrote src/components/BenchSketch.astro', sum(len(i) for _, i, _ in groups), 'elements')
+print('wrote src/components/BenchSketch.astro', sum(len(x[1]) for x in groups), 'elements')

@@ -1,0 +1,54 @@
+---
+/* How the Tappi chat assistant keeps figures on the phone. Only the question
+   and the list of tools cross to DeepSeek; only a tool name comes back; the
+   tool runs against on-device SQLite and the app draws the chart. A purple
+   dot follows that path on a loop (SMIL, hidden under reduced motion). */
+---
+
+<figure class="flow">
+  <svg viewBox="0 0 520 300" role="img" aria-labelledby="flow-title flow-desc">
+    <title id="flow-title">How the assistant answers without seeing a number</title>
+    <desc id="flow-desc">On the phone, your question and the list of tools go to DeepSeek. DeepSeek sends back only the name of a tool. The tool runs on the phone against its SQLite database and the app draws the answer as a chart. The figures never leave the phone.</desc>
+
+    <rect class="flow__phone" x="16" y="16" width="300" height="268" rx="22"/>
+    <text class="flow__zone" x="36" y="42">On the phone</text>
+    <path class="flow__edge" d="M338 22 V278"/>
+    <text class="flow__zone" x="356" y="42">In the cloud</text>
+
+    <rect class="flow__box" x="40" y="62" width="160" height="46" rx="8"/>
+    <text class="flow__label" x="54" y="82">Your question</text>
+    <text class="flow__small" x="54" y="98">“What did I spend on fuel?”</text>
+
+    <rect class="flow__box flow__box--cloud" x="364" y="112" width="138" height="66" rx="8"/>
+    <text class="flow__label" x="378" y="134">DeepSeek</text>
+    <text class="flow__small" x="378" y="150">picks which tool</text>
+    <text class="flow__small" x="378" y="164">to run. Nothing else.</text>
+
+    <rect class="flow__box flow__box--data" x="40" y="140" width="200" height="56" rx="8"/>
+    <text class="flow__label" x="54" y="160">Tool runs on SQLite</text>
+    <text class="flow__small" x="54" y="176">the figures stay here</text>
+    <path class="flow__lock" d="M214 158 v-6 a6 6 0 0 1 12 0 v6 M210 158 h20 v14 h-20 Z"/>
+
+    <rect class="flow__box" x="40" y="222" width="200" height="46" rx="8"/>
+    <text class="flow__label" x="54" y="242">Chart in the chat</text>
+    <path class="flow__bars" d="M192 258 v-8 M202 258 v-16 M212 258 v-11 M222 258 v-20"/>
+
+    <path class="flow__arrow" d="M200 80 C290 80 330 100 362 130" marker-end="url(#flow-head)"/>
+    <text class="flow__note" x="236" y="70">question + tool list</text>
+    <path class="flow__arrow" d="M362 160 C320 170 290 168 242 168" marker-end="url(#flow-head)"/>
+    <text class="flow__note" x="254" y="190">tool name</text>
+    <path class="flow__arrow" d="M120 196 V220" marker-end="url(#flow-head)"/>
+
+    <defs>
+      <marker id="flow-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 L8 4 L0 8 Z" class="flow__head"/>
+      </marker>
+    </defs>
+
+    <circle class="flow__dot" r="4.5">
+      <animateMotion dur="6s" repeatCount="indefinite" rotate="0"
+        path="M200 80 C290 80 330 100 362 130 L364 145 L362 160 C320 170 290 168 242 168 L140 168 L120 196 V232"/>
+    </circle>
+  </svg>
+  <figcaption>The model is a router, not a processor: it never receives a figure, so it is never in a position to invent one.</figcaption>
+</figure>
