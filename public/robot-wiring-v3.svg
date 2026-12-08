@@ -1,0 +1,482 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 1235" width="1300" height="1235" font-family="Helvetica, Arial, sans-serif">
+<rect width="1300" height="1235" fill="#f7f8fa"/>
+<text x="20" y="24" font-size="17" fill="#111" font-weight="bold" text-anchor="start">Tracked Skid-Steer Robot — Wiring Reference v3</text>
+<text x="20" y="41" font-size="9.5" fill="#555" font-weight="normal" text-anchor="start">Two buck converters (logic 5 V / servos 6 V) · ESP32-CAM pins chosen so WiFi + SD card (1-bit mode) both work · Nano drives all motors and the lights (D8, D12, A1–A3)</text>
+<rect x="20" y="52" width="112" height="62" rx="4" fill="#fafbfc" stroke="#9aa3ad"/>
+<path d="M20 70 V56 Q20 52 24 52 H128 Q132 52 132 56 V70 Z" fill="#4a5560"/>
+<text x="26" y="65" font-size="10.5" fill="#fff" font-weight="bold" text-anchor="start">2S Battery Pack</text>
+<text x="26" y="83" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">4× 13350 · 2S2P</text>
+<text x="26" y="94" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">7.4 V nom · 8.4 V full</text>
+<text x="26" y="105" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">BMS + USB-C charger</text>
+<text x="124" y="70" font-size="10" fill="#333" font-weight="bold" text-anchor="start">+</text>
+<text x="124" y="108" font-size="11" fill="#333" font-weight="bold" text-anchor="start">−</text>
+<path d="M132 72 L140 72" fill="none" stroke="#d32f2f" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="142" cy="72" r="2" fill="#333"/><circle cx="158" cy="72" r="2" fill="#333"/>
+<line x1="143" y1="71" x2="156" y2="63" stroke="#333" stroke-width="1.6"/>
+<text x="140" y="60" font-size="9" fill="#111" font-weight="bold" text-anchor="start">SW1</text>
+<text x="210" y="66" font-size="9" fill="#d32f2f" font-weight="bold" text-anchor="start">8.4 V (after SW1)</text>
+<path d="M160 72 L330 72" fill="none" stroke="#d32f2f" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="165" cy="72" r="2.6" fill="#d32f2f"/>
+<circle cx="197" cy="72" r="2.6" fill="#d32f2f"/>
+<path d="M197 72 L197 148" fill="none" stroke="#d32f2f" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M330 72 V83 A5 5 0 0 1 330 93 V148" fill="none" stroke="#d32f2f" stroke-width="1.6"/>
+<path d="M75 114 V695" fill="none" stroke="#111111" stroke-width="1.6"/>
+<rect x="178" y="148" width="118" height="64" rx="4" fill="#fafbfc" stroke="#9aa3ad"/>
+<path d="M178 166 V152 Q178 148 182 148 H292 Q296 148 296 152 V166 Z" fill="#b7601c"/>
+<text x="184" y="161" font-size="10.5" fill="#fff" font-weight="bold" text-anchor="start">Buck B — SERVOS</text>
+<text x="184" y="179" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">MP1584 · set 6.0 V</text>
+<text x="184" y="190" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">servos only</text>
+<rect x="316" y="148" width="118" height="64" rx="4" fill="#fafbfc" stroke="#9aa3ad"/>
+<path d="M316 166 V152 Q316 148 320 148 H430 Q434 148 434 152 V166 Z" fill="#b7601c"/>
+<text x="322" y="161" font-size="10.5" fill="#fff" font-weight="bold" text-anchor="start">Buck A — LOGIC</text>
+<text x="322" y="179" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">MP1584 · set 5.0 V</text>
+<text x="322" y="190" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">ESP32-CAM + Nano</text>
+<text x="180" y="144" font-size="8" fill="#333" font-weight="bold" text-anchor="start">IN+</text>
+<text x="262" y="144" font-size="8" fill="#333" font-weight="bold" text-anchor="start">OUT+</text>
+<text x="228" y="207" font-size="8" fill="#333" font-weight="normal" text-anchor="start">GND</text>
+<text x="318" y="144" font-size="8" fill="#333" font-weight="bold" text-anchor="start">IN+</text>
+<text x="400" y="144" font-size="8" fill="#333" font-weight="bold" text-anchor="start">OUT+</text>
+<text x="366" y="207" font-size="8" fill="#333" font-weight="normal" text-anchor="start">GND</text>
+<circle cx="197" cy="148" r="2" fill="#d32f2f"/>
+<circle cx="330" cy="148" r="2" fill="#d32f2f"/>
+<path d="M270 148 L270 88 L1238 88" fill="none" stroke="#d81b78" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="460" y="84" font-size="9" fill="#d81b78" font-weight="bold" text-anchor="start">6 V SERVO RAIL</text>
+<path d="M407 148 L407 104 L913 104 L913 152" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="415" y="100" font-size="9" fill="#f59e0b" font-weight="bold" text-anchor="start">5 V LOGIC RAIL</text>
+<circle cx="709" cy="104" r="2.6" fill="#f59e0b"/>
+<circle cx="827" cy="104" r="2.6" fill="#f59e0b"/>
+<path d="M237 212 L237 232 L374 232 L374 212" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="237" cy="232" r="2.6" fill="#111111"/>
+<path d="M237 232 V244 A5 5 0 0 1 237 254 V543 A5 5 0 0 1 237 553 V625 A5 5 0 0 1 237 635 V695" fill="none" stroke="#111111" stroke-width="1.6"/>
+<path d="M165 72 V630" fill="none" stroke="#d32f2f" stroke-width="1.6"/>
+<path d="M165 249 L500 249 L500 262" fill="none" stroke="#d32f2f" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="165" cy="249" r="2.6" fill="#d32f2f"/>
+<circle cx="289" cy="249" r="2.6" fill="#d32f2f"/>
+<path d="M289 249 L289 258" fill="none" stroke="#d32f2f" stroke-width="1.6" stroke-linejoin="round"/>
+<line x1="282" y1="260" x2="296" y2="260" stroke="#333" stroke-width="2"/>
+<line x1="282" y1="264" x2="296" y2="264" stroke="#333" stroke-width="2"/>
+<text x="279" y="265" font-size="8.5" fill="#333" font-weight="normal" text-anchor="end">C2 100µF</text>
+<path d="M289 266 L289 272 L237 272" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="237" cy="272" r="2.6" fill="#111111"/>
+<path d="M165 548 L473 548" fill="none" stroke="#d32f2f" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="165" cy="548" r="2.6" fill="#d32f2f"/>
+<circle cx="289" cy="548" r="2.6" fill="#d32f2f"/>
+<path d="M289 548 L289 557" fill="none" stroke="#d32f2f" stroke-width="1.6" stroke-linejoin="round"/>
+<line x1="282" y1="559" x2="296" y2="559" stroke="#333" stroke-width="2"/>
+<line x1="282" y1="563" x2="296" y2="563" stroke="#333" stroke-width="2"/>
+<text x="279" y="564" font-size="8.5" fill="#333" font-weight="normal" text-anchor="end">C2 100µF</text>
+<path d="M289 565 L289 572 L302 572" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="302" cy="572" r="2.6" fill="#111111"/>
+<rect x="316" y="268" width="104" height="40" rx="4" fill="#fafbfc" stroke="#9aa3ad"/>
+<path d="M316 286 V272 Q316 268 320 268 H416 Q420 268 420 272 V286 Z" fill="#4a5560"/>
+<text x="322" y="281" font-size="10.5" fill="#fff" font-weight="bold" text-anchor="start">Left Track</text>
+<text x="322" y="299" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">N20 · 0.1 µF across</text>
+<rect x="316" y="336" width="104" height="40" rx="4" fill="#fafbfc" stroke="#9aa3ad"/>
+<path d="M316 354 V340 Q316 336 320 336 H416 Q420 336 420 340 V354 Z" fill="#4a5560"/>
+<text x="322" y="349" font-size="10.5" fill="#fff" font-weight="bold" text-anchor="start">Right Track</text>
+<text x="322" y="367" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">N20 · 0.1 µF across</text>
+<rect x="316" y="480" width="104" height="44" rx="4" fill="#fafbfc" stroke="#9aa3ad"/>
+<path d="M316 498 V484 Q316 480 320 480 H416 Q420 480 420 484 V498 Z" fill="#4a5560"/>
+<text x="322" y="493" font-size="10.5" fill="#fff" font-weight="bold" text-anchor="start">Arm Motor</text>
+<text x="322" y="511" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">N20 + printed gear</text>
+<path d="M420 288 L473 288" fill="none" stroke="#2e9d4e" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="473" cy="288" r="2" fill="#2e9d4e"/>
+<path d="M420 305 L473 305" fill="none" stroke="#2e9d4e" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="473" cy="305" r="2" fill="#2e9d4e"/>
+<path d="M420 354 L473 354" fill="none" stroke="#2e9d4e" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="473" cy="354" r="2" fill="#2e9d4e"/>
+<path d="M420 371 L473 371" fill="none" stroke="#2e9d4e" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="473" cy="371" r="2" fill="#2e9d4e"/>
+<path d="M420 498 L473 498" fill="none" stroke="#2e9d4e" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="473" cy="498" r="2" fill="#2e9d4e"/>
+<path d="M420 515 L473 515" fill="none" stroke="#2e9d4e" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="473" cy="515" r="2" fill="#2e9d4e"/>
+<rect x="473" y="262" width="150" height="148" rx="4" fill="#fafbfc" stroke="#9aa3ad"/>
+<path d="M473 280 V266 Q473 262 477 262 H619 Q623 262 623 266 V280 Z" fill="#2e7d32"/>
+<text x="479" y="275" font-size="10.5" fill="#fff" font-weight="bold" text-anchor="start">DRV8833 #1 — Tracks</text>
+<text x="504" y="259" font-size="8.5" fill="#111" font-weight="bold" text-anchor="start">VM</text>
+<circle cx="500" cy="262" r="2" fill="#d32f2f"/>
+<text x="479" y="291" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">AO1</text>
+<text x="479" y="308" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">AO2</text>
+<text x="479" y="357" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">BO1</text>
+<text x="479" y="374" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">BO2</text>
+<text x="617" y="291" font-size="8.5" fill="#333" font-weight="normal" text-anchor="end">AIN1</text>
+<text x="617" y="308" font-size="8.5" fill="#333" font-weight="normal" text-anchor="end">AIN2</text>
+<text x="617" y="357" font-size="8.5" fill="#333" font-weight="normal" text-anchor="end">BIN1</text>
+<text x="617" y="374" font-size="8.5" fill="#333" font-weight="normal" text-anchor="end">BIN2</text>
+<text x="617" y="396" font-size="8.5" fill="#333" font-weight="normal" text-anchor="end">nSLEEP</text>
+<text x="548" y="405" font-size="8" fill="#333" font-weight="normal" text-anchor="middle">GND</text>
+<path d="M548 410 L548 432 L302 432" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M302 432 V543 A5 5 0 0 1 302 553 V625 A5 5 0 0 1 302 635 V695" fill="none" stroke="#111111" stroke-width="1.6"/>
+<rect x="473" y="473" width="150" height="105" rx="4" fill="#fafbfc" stroke="#9aa3ad"/>
+<path d="M473 491 V477 Q473 473 477 473 H619 Q623 473 623 477 V491 Z" fill="#2e7d32"/>
+<text x="479" y="486" font-size="10.5" fill="#fff" font-weight="bold" text-anchor="start">DRV8833 #2 — Arm</text>
+<text x="479" y="501" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">AO1</text>
+<text x="479" y="518" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">AO2</text>
+<text x="479" y="551" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">VM</text>
+<circle cx="473" cy="548" r="2" fill="#d32f2f"/>
+<text x="617" y="501" font-size="8.5" fill="#333" font-weight="normal" text-anchor="end">nSLEEP</text>
+<text x="617" y="521" font-size="8.5" fill="#333" font-weight="normal" text-anchor="end">AIN1</text>
+<text x="617" y="541" font-size="8.5" fill="#333" font-weight="normal" text-anchor="end">AIN2</text>
+<text x="548" y="573" font-size="8" fill="#333" font-weight="normal" text-anchor="middle">GND</text>
+<path d="M548 578 V625 A5 5 0 0 1 548 635 V695" fill="none" stroke="#111111" stroke-width="1.6"/>
+<rect x="677" y="250" width="130" height="420" rx="4" fill="#fafbfc" stroke="#9aa3ad"/>
+<path d="M677 268 V254 Q677 250 681 250 H803 Q807 250 807 254 V268 Z" fill="#1e64c8"/>
+<text x="683" y="263" font-size="10.5" fill="#fff" font-weight="bold" text-anchor="start">Arduino Nano</text>
+<text x="683" y="281" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">5 V via 5V pin (not VIN)</text>
+<path d="M709 104 L709 250" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="713" y="246" font-size="8.5" fill="#111" font-weight="bold" text-anchor="start">5V</text>
+<text x="682" y="291" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">D3 ~</text>
+<text x="682" y="308" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">D11 ~</text>
+<text x="682" y="357" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">D5 ~</text>
+<text x="682" y="374" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">D6 ~</text>
+<text x="682" y="449" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">D7</text>
+<text x="682" y="521" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">D9 ~</text>
+<text x="682" y="541" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">D10 ~</text>
+<text x="682" y="633" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">A0</text>
+<path d="M623 288 L677 288" fill="none" stroke="#2f6fd6" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="677" cy="288" r="2" fill="#2f6fd6"/>
+<path d="M623 305 L677 305" fill="none" stroke="#2f6fd6" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="677" cy="305" r="2" fill="#2f6fd6"/>
+<path d="M623 354 L677 354" fill="none" stroke="#2f6fd6" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="677" cy="354" r="2" fill="#2f6fd6"/>
+<path d="M623 371 L677 371" fill="none" stroke="#2f6fd6" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="677" cy="371" r="2" fill="#2f6fd6"/>
+<path d="M623 518 L677 518" fill="none" stroke="#2f6fd6" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="677" cy="518" r="2" fill="#2f6fd6"/>
+<path d="M623 538 L677 538" fill="none" stroke="#2f6fd6" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="677" cy="538" r="2" fill="#2f6fd6"/>
+<path d="M623 393 L650 393 L650 498 L623 498" fill="none" stroke="#2f6fd6" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M650 446 L677 446" fill="none" stroke="#2f6fd6" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="650" cy="446" r="2.6" fill="#2f6fd6"/>
+<circle cx="677" cy="446" r="2" fill="#2f6fd6"/>
+<text x="646" y="425" font-size="8" fill="#2f6fd6" font-weight="normal" text-anchor="end" font-style="italic">enable</text>
+<path d="M165 630 L585 630" fill="none" stroke="#d32f2f" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="165" cy="630" r="2.6" fill="#d32f2f"/>
+<rect x="596.5" y="626" width="22" height="8" fill="#fff" stroke="#8d5a2b" stroke-width="1.4"/>
+<path d="M585 630 L596.5 630" fill="none" stroke="#8d5a2b" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M618.5 630 L630 630" fill="none" stroke="#8d5a2b" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="607.5" y="624" font-size="8.5" fill="#333" font-weight="normal" text-anchor="middle">R1 10k</text>
+<path d="M630 630 L677 630" fill="none" stroke="#8d5a2b" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="650" cy="630" r="2.6" fill="#8d5a2b"/>
+<circle cx="677" cy="630" r="2" fill="#8d5a2b"/>
+<rect x="646" y="651.5" width="8" height="22" fill="#fff" stroke="#8d5a2b" stroke-width="1.4"/>
+<path d="M650 630 L650 651.5" fill="none" stroke="#8d5a2b" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M650 673.5 L650 695" fill="none" stroke="#8d5a2b" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="612" y="665.5" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">R2 10k</text>
+<text x="420" y="624" font-size="8.5" fill="#8d5a2b" font-weight="normal" text-anchor="middle" font-style="italic">battery sense: A0 × 2 = pack voltage</text>
+<text x="802" y="311" font-size="8.5" fill="#333" font-weight="normal" text-anchor="end">D2 (RX)</text>
+<text x="802" y="344" font-size="8.5" fill="#333" font-weight="normal" text-anchor="end">D4 (TX)</text>
+<text x="690" y="664" font-size="7.5" fill="#111" font-weight="bold" text-anchor="middle">D8</text>
+<circle cx="690" cy="670" r="2" fill="#6d8a12"/>
+<text x="711" y="664" font-size="7.5" fill="#111" font-weight="bold" text-anchor="middle">D12</text>
+<circle cx="711" cy="670" r="2" fill="#6d8a12"/>
+<text x="732" y="664" font-size="7.5" fill="#111" font-weight="bold" text-anchor="middle">A1</text>
+<circle cx="732" cy="670" r="2" fill="#6d8a12"/>
+<text x="753" y="664" font-size="7.5" fill="#111" font-weight="bold" text-anchor="middle">A2</text>
+<circle cx="753" cy="670" r="2" fill="#6d8a12"/>
+<text x="774" y="664" font-size="7.5" fill="#111" font-weight="bold" text-anchor="middle">A3</text>
+<circle cx="774" cy="670" r="2" fill="#6d8a12"/>
+<text x="797" y="664" font-size="7.5" fill="#333" font-weight="normal" text-anchor="middle">GND</text>
+<path d="M797 670 L797 695" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="683" y="648" font-size="7.5" fill="#666" font-weight="normal" text-anchor="start" font-style="italic">D13 = onboard status LED</text>
+<rect x="887" y="152" width="163" height="235" rx="4" fill="#fafbfc" stroke="#9aa3ad"/>
+<path d="M887 170 V156 Q887 152 891 152 H1046 Q1050 152 1050 156 V170 Z" fill="#1e64c8"/>
+<text x="893" y="165" font-size="10.5" fill="#fff" font-weight="bold" text-anchor="start">ESP32-CAM</text>
+<text x="893" y="183" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">camera + WiFi + SD card</text>
+<text x="893" y="194" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">SD in 1-bit mode</text>
+<text x="917" y="148" font-size="8.5" fill="#111" font-weight="bold" text-anchor="start">5V</text>
+<rect x="895" y="196" width="104" height="80" rx="3" fill="#fdecec" stroke="#e57373"/>
+<text x="900" y="208" font-size="8.5" fill="#c62828" font-weight="bold" text-anchor="start">Do not use:</text>
+<text x="900" y="219.0" font-size="7.5" fill="#c62828" font-weight="normal" text-anchor="start">GPIO14 SD CLK</text>
+<text x="900" y="228.5" font-size="7.5" fill="#c62828" font-weight="normal" text-anchor="start">GPIO15 SD CMD</text>
+<text x="900" y="238.0" font-size="7.5" fill="#c62828" font-weight="normal" text-anchor="start">GPIO2 SD D0</text>
+<text x="900" y="247.5" font-size="7.5" fill="#c62828" font-weight="normal" text-anchor="start">GPIO4 flash LED (lamp)</text>
+<text x="900" y="257.0" font-size="7.5" fill="#c62828" font-weight="normal" text-anchor="start">GPIO0 boot/cam</text>
+<text x="900" y="266.5" font-size="7.5" fill="#c62828" font-weight="normal" text-anchor="start">GPIO16 PSRAM</text>
+<text x="892" y="311" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">U0T (GPIO1)</text>
+<text x="892" y="344" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">U0R (GPIO3)</text>
+<text x="1045" y="219" font-size="8.5" fill="#333" font-weight="normal" text-anchor="end">GPIO13</text>
+<text x="1045" y="252" font-size="8.5" fill="#333" font-weight="normal" text-anchor="end">GPIO12</text>
+<text x="968" y="382" font-size="8" fill="#333" font-weight="normal" text-anchor="middle">GND</text>
+<path d="M968 387 V695" fill="none" stroke="#111111" stroke-width="1.6"/>
+<path d="M887 308 L807 308" fill="none" stroke="#7e3fb8" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="887" cy="308" r="2" fill="#7e3fb8"/>
+<circle cx="807" cy="308" r="2" fill="#7e3fb8"/>
+<text x="857" y="300" font-size="7.5" fill="#7e3fb8" font-weight="normal" text-anchor="middle" font-style="italic">3.3 V → 5 V ok</text>
+<path d="M807 341 L840 341" fill="none" stroke="#7e3fb8" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="807" cy="341" r="2" fill="#7e3fb8"/>
+<rect x="843.0" y="337" width="22" height="8" fill="#fff" stroke="#7e3fb8" stroke-width="1.4"/>
+<path d="M840 341 L843.0 341" fill="none" stroke="#7e3fb8" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M865.0 341 L868 341" fill="none" stroke="#7e3fb8" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="854.0" y="334" font-size="8.5" fill="#333" font-weight="normal" text-anchor="middle">R3 1k</text>
+<path d="M868 341 L887 341" fill="none" stroke="#7e3fb8" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="887" cy="341" r="2" fill="#7e3fb8"/>
+<circle cx="878" cy="341" r="2.6" fill="#7e3fb8"/>
+<rect x="874" y="359.5" width="8" height="22" fill="#fff" stroke="#7e3fb8" stroke-width="1.4"/>
+<path d="M878 341 L878 359.5" fill="none" stroke="#7e3fb8" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M878 381.5 L878 400" fill="none" stroke="#7e3fb8" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="844" y="373.5" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">R4 2k</text>
+<path d="M878 400 L878 695" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M827 104 V303 A5 5 0 0 1 827 313 V336 A5 5 0 0 1 827 346 V695" fill="none" stroke="#333" stroke-width="1.6"/>
+<line x1="820" y1="122" x2="834" y2="122" stroke="#333" stroke-width="2"/>
+<line x1="820" y1="126" x2="834" y2="126" stroke="#333" stroke-width="2"/>
+<text x="817" y="127" font-size="8.5" fill="#333" font-weight="normal" text-anchor="end">C1 1000µF</text>
+<rect x="1097" y="165" width="78" height="90" rx="4" fill="#fafbfc" stroke="#9aa3ad"/>
+<path d="M1097 183 V169 Q1097 165 1101 165 H1171 Q1175 165 1175 169 V183 Z" fill="#4a5560"/>
+<text x="1103" y="178" font-size="10.5" fill="#fff" font-weight="bold" text-anchor="start">Bucket Servo</text>
+<text x="1103" y="196" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">MG90S</text>
+<text x="1103" y="207" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">tilt up/down</text>
+<rect x="1190" y="165" width="77" height="90" rx="4" fill="#fafbfc" stroke="#9aa3ad"/>
+<path d="M1190 183 V169 Q1190 165 1194 165 H1263 Q1267 165 1267 169 V183 Z" fill="#4a5560"/>
+<text x="1196" y="178" font-size="10.5" fill="#fff" font-weight="bold" text-anchor="start">Claw Servo</text>
+<text x="1196" y="196" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">MG90S</text>
+<text x="1196" y="207" font-size="8.5" fill="#555" font-weight="normal" text-anchor="start">clamp</text>
+<path d="M1143 88 L1143 165" fill="none" stroke="#d81b78" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="1143" cy="88" r="2.6" fill="#d81b78"/>
+<text x="1147" y="161" font-size="8" fill="#111" font-weight="bold" text-anchor="start">V+</text>
+<path d="M1238 88 L1238 165" fill="none" stroke="#d81b78" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="1238" cy="88" r="2.6" fill="#d81b78"/>
+<text x="1242" y="161" font-size="8" fill="#111" font-weight="bold" text-anchor="start">V+</text>
+<text x="1103" y="219" font-size="8" fill="#333" font-weight="normal" text-anchor="start">SIG</text>
+<text x="1123" y="250" font-size="8" fill="#333" font-weight="normal" text-anchor="start">GND</text>
+<text x="1196" y="250" font-size="8" fill="#333" font-weight="normal" text-anchor="start">SIG</text>
+<text x="1236" y="250" font-size="8" fill="#333" font-weight="normal" text-anchor="start">GND</text>
+<path d="M1050 216 L1097 216" fill="none" stroke="#13a3a3" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="1097" cy="216" r="2" fill="#13a3a3"/>
+<path d="M1050 249 L1062 249 L1062 295 L1210 295 L1210 255" fill="none" stroke="#13a3a3" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="1062" cy="295" r="2.6" fill="#13a3a3"/>
+<rect x="1058" y="309.0" width="8" height="22" fill="#fff" stroke="#13a3a3" stroke-width="1.4"/>
+<path d="M1062 295 L1062 309.0" fill="none" stroke="#13a3a3" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1062 331.0 L1062 345" fill="none" stroke="#13a3a3" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1024" y="323.0" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">R5 10k</text>
+<path d="M1062 345 L1062 695" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1056" y="404" font-size="8" fill="#13a3a3" font-weight="normal" text-anchor="end" font-style="italic">R5 keeps GPIO12</text>
+<text x="1056" y="414" font-size="8" fill="#13a3a3" font-weight="normal" text-anchor="end" font-style="italic">LOW at boot</text>
+<path d="M1135 255 V290 A5 5 0 0 1 1135 300 V695" fill="none" stroke="#111111" stroke-width="1.6"/>
+<path d="M1248 255 V695" fill="none" stroke="#111111" stroke-width="1.6"/>
+<path d="M1080 88 V211 A5 5 0 0 1 1080 221 V244 A5 5 0 0 1 1080 254 V290 A5 5 0 0 1 1080 300 V695" fill="none" stroke="#333" stroke-width="1.6"/>
+<circle cx="1080" cy="88" r="2.6" fill="#d81b78"/>
+<line x1="1073" y1="111" x2="1087" y2="111" stroke="#333" stroke-width="2"/>
+<line x1="1073" y1="115" x2="1087" y2="115" stroke="#333" stroke-width="2"/>
+<text x="1090" y="116" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">C6 1000µF</text>
+<path d="M75 695 L1265 695" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="75" cy="695" r="2.6" fill="#111111"/>
+<circle cx="237" cy="695" r="2.6" fill="#111111"/>
+<circle cx="302" cy="695" r="2.6" fill="#111111"/>
+<circle cx="548" cy="695" r="2.6" fill="#111111"/>
+<circle cx="650" cy="695" r="2.6" fill="#111111"/>
+<circle cx="797" cy="695" r="2.6" fill="#111111"/>
+<circle cx="827" cy="695" r="2.6" fill="#111111"/>
+<circle cx="878" cy="695" r="2.6" fill="#111111"/>
+<circle cx="968" cy="695" r="2.6" fill="#111111"/>
+<circle cx="1062" cy="695" r="2.6" fill="#111111"/>
+<circle cx="1080" cy="695" r="2.6" fill="#111111"/>
+<circle cx="1135" cy="695" r="2.6" fill="#111111"/>
+<circle cx="1248" cy="695" r="2.6" fill="#111111"/>
+<text x="1262" y="689" font-size="9" fill="#111" font-weight="bold" text-anchor="end">COMMON GND</text>
+<path d="M69 699 h12 M71 702 h8 M73 705 h4" stroke="#111" stroke-width="1.4"/>
+<rect x="345" y="712" width="935" height="196" rx="6" fill="#f4f7ea" stroke="#b5c47a" stroke-dasharray="4 3"/>
+<text x="1258" y="728" font-size="10" fill="#6d8a12" font-weight="bold" text-anchor="end">LIGHTS — plain 5 mm LEDs · resistor on each anode · on/off from the Nano</text>
+<path d="M690 670 V690 A5 5 0 0 1 690 700 V756" fill="none" stroke="#6d8a12" stroke-width="1.6"/>
+<path d="M690 756 L395 756" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="690" cy="756" r="2.6" fill="#6d8a12"/>
+<text x="422.5" y="751" font-size="8.5" fill="#333" font-weight="bold" text-anchor="middle">Front bar · white ×2 (D8)</text>
+<circle cx="395" cy="756" r="2.6" fill="#6d8a12"/>
+<rect x="391" y="785.0" width="8" height="22" fill="#fff" stroke="#6d8a12" stroke-width="1.4"/>
+<path d="M395 756 L395 785.0" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M395 807.0 L395 836" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="402" y="799.0" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">R</text>
+<path d="M395 836 L395 846" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M388 846 L402 846 L395 857 Z" fill="#ffffff" stroke="#333" stroke-width="1"/>
+<line x1="388" y1="858" x2="402" y2="858" stroke="#333" stroke-width="1.6"/>
+<path d="M404 848 l6 -5 M407 851 l6 -5" stroke="#999" stroke-width="1"/>
+<text x="405" y="868" font-size="8" fill="#444" font-weight="normal" text-anchor="start">white</text>
+<path d="M395 858 L395 892" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="395" cy="892" r="2.6" fill="#111111"/>
+<circle cx="450" cy="756" r="2.6" fill="#6d8a12"/>
+<rect x="446" y="785.0" width="8" height="22" fill="#fff" stroke="#6d8a12" stroke-width="1.4"/>
+<path d="M450 756 L450 785.0" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M450 807.0 L450 836" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="457" y="799.0" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">R</text>
+<path d="M450 836 L450 846" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M443 846 L457 846 L450 857 Z" fill="#ffffff" stroke="#333" stroke-width="1"/>
+<line x1="443" y1="858" x2="457" y2="858" stroke="#333" stroke-width="1.6"/>
+<path d="M459 848 l6 -5 M462 851 l6 -5" stroke="#999" stroke-width="1"/>
+<text x="460" y="868" font-size="8" fill="#444" font-weight="normal" text-anchor="start">white</text>
+<path d="M450 858 L450 892" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="450" cy="892" r="2.6" fill="#111111"/>
+<path d="M711 670 V690 A5 5 0 0 1 711 700 V773" fill="none" stroke="#6d8a12" stroke-width="1.6"/>
+<path d="M711 773 L530 773" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="711" cy="773" r="2.6" fill="#6d8a12"/>
+<text x="557.5" y="768" font-size="8.5" fill="#333" font-weight="bold" text-anchor="middle">Front bar · yellow ×2 (D12)</text>
+<circle cx="530" cy="773" r="2.6" fill="#6d8a12"/>
+<rect x="526" y="793.5" width="8" height="22" fill="#fff" stroke="#6d8a12" stroke-width="1.4"/>
+<path d="M530 773 L530 793.5" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M530 815.5 L530 836" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="537" y="807.5" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">R</text>
+<path d="M530 836 L530 846" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M523 846 L537 846 L530 857 Z" fill="#ffd54f" stroke="#333" stroke-width="1"/>
+<line x1="523" y1="858" x2="537" y2="858" stroke="#333" stroke-width="1.6"/>
+<path d="M539 848 l6 -5 M542 851 l6 -5" stroke="#999" stroke-width="1"/>
+<text x="540" y="868" font-size="8" fill="#444" font-weight="normal" text-anchor="start">yellow</text>
+<path d="M530 858 L530 892" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="530" cy="892" r="2.6" fill="#111111"/>
+<circle cx="585" cy="773" r="2.6" fill="#6d8a12"/>
+<rect x="581" y="793.5" width="8" height="22" fill="#fff" stroke="#6d8a12" stroke-width="1.4"/>
+<path d="M585 773 L585 793.5" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M585 815.5 L585 836" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="592" y="807.5" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">R</text>
+<path d="M585 836 L585 846" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M578 846 L592 846 L585 857 Z" fill="#ffd54f" stroke="#333" stroke-width="1"/>
+<line x1="578" y1="858" x2="592" y2="858" stroke="#333" stroke-width="1.6"/>
+<path d="M594 848 l6 -5 M597 851 l6 -5" stroke="#999" stroke-width="1"/>
+<text x="595" y="868" font-size="8" fill="#444" font-weight="normal" text-anchor="start">yellow</text>
+<path d="M585 858 L585 892" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="585" cy="892" r="2.6" fill="#111111"/>
+<path d="M732 670 V690 A5 5 0 0 1 732 700 V790" fill="none" stroke="#6d8a12" stroke-width="1.6"/>
+<path d="M732 790 L915 790" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="732" cy="790" r="2.6" fill="#6d8a12"/>
+<text x="887.5" y="785" font-size="8.5" fill="#333" font-weight="bold" text-anchor="middle">Left signal · front + rear (A1)</text>
+<circle cx="860" cy="790" r="2.6" fill="#6d8a12"/>
+<rect x="856" y="802.0" width="8" height="22" fill="#fff" stroke="#6d8a12" stroke-width="1.4"/>
+<path d="M860 790 L860 802.0" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M860 824.0 L860 836" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="867" y="816.0" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">R</text>
+<path d="M860 836 L860 846" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M853 846 L867 846 L860 857 Z" fill="#ffd54f" stroke="#333" stroke-width="1"/>
+<line x1="853" y1="858" x2="867" y2="858" stroke="#333" stroke-width="1.6"/>
+<path d="M869 848 l6 -5 M872 851 l6 -5" stroke="#999" stroke-width="1"/>
+<text x="870" y="868" font-size="8" fill="#444" font-weight="normal" text-anchor="start">front L</text>
+<path d="M860 858 L860 892" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="860" cy="892" r="2.6" fill="#111111"/>
+<circle cx="915" cy="790" r="2.6" fill="#6d8a12"/>
+<rect x="911" y="802.0" width="8" height="22" fill="#fff" stroke="#6d8a12" stroke-width="1.4"/>
+<path d="M915 790 L915 802.0" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M915 824.0 L915 836" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="922" y="816.0" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">R</text>
+<path d="M915 836 L915 846" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M908 846 L922 846 L915 857 Z" fill="#ffd54f" stroke="#333" stroke-width="1"/>
+<line x1="908" y1="858" x2="922" y2="858" stroke="#333" stroke-width="1.6"/>
+<path d="M924 848 l6 -5 M927 851 l6 -5" stroke="#999" stroke-width="1"/>
+<text x="925" y="868" font-size="8" fill="#444" font-weight="normal" text-anchor="start">rear L</text>
+<path d="M915 858 L915 892" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="915" cy="892" r="2.6" fill="#111111"/>
+<path d="M753 670 V690 A5 5 0 0 1 753 700 V773" fill="none" stroke="#6d8a12" stroke-width="1.6"/>
+<path d="M753 773 L1055 773" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="753" cy="773" r="2.6" fill="#6d8a12"/>
+<text x="1027.5" y="768" font-size="8.5" fill="#333" font-weight="bold" text-anchor="middle">Right signal · front + rear (A2)</text>
+<circle cx="1000" cy="773" r="2.6" fill="#6d8a12"/>
+<rect x="996" y="793.5" width="8" height="22" fill="#fff" stroke="#6d8a12" stroke-width="1.4"/>
+<path d="M1000 773 L1000 793.5" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1000 815.5 L1000 836" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1007" y="807.5" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">R</text>
+<path d="M1000 836 L1000 846" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M993 846 L1007 846 L1000 857 Z" fill="#ffd54f" stroke="#333" stroke-width="1"/>
+<line x1="993" y1="858" x2="1007" y2="858" stroke="#333" stroke-width="1.6"/>
+<path d="M1009 848 l6 -5 M1012 851 l6 -5" stroke="#999" stroke-width="1"/>
+<text x="1010" y="868" font-size="8" fill="#444" font-weight="normal" text-anchor="start">front R</text>
+<path d="M1000 858 L1000 892" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="1000" cy="892" r="2.6" fill="#111111"/>
+<circle cx="1055" cy="773" r="2.6" fill="#6d8a12"/>
+<rect x="1051" y="793.5" width="8" height="22" fill="#fff" stroke="#6d8a12" stroke-width="1.4"/>
+<path d="M1055 773 L1055 793.5" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1055 815.5 L1055 836" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1062" y="807.5" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">R</text>
+<path d="M1055 836 L1055 846" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1048 846 L1062 846 L1055 857 Z" fill="#ffd54f" stroke="#333" stroke-width="1"/>
+<line x1="1048" y1="858" x2="1062" y2="858" stroke="#333" stroke-width="1.6"/>
+<path d="M1064 848 l6 -5 M1067 851 l6 -5" stroke="#999" stroke-width="1"/>
+<text x="1065" y="868" font-size="8" fill="#444" font-weight="normal" text-anchor="start">rear R</text>
+<path d="M1055 858 L1055 892" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="1055" cy="892" r="2.6" fill="#111111"/>
+<path d="M774 670 V690 A5 5 0 0 1 774 700 V756" fill="none" stroke="#6d8a12" stroke-width="1.6"/>
+<path d="M774 756 L1200 756" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="774" cy="756" r="2.6" fill="#6d8a12"/>
+<text x="1172.5" y="751" font-size="8.5" fill="#333" font-weight="bold" text-anchor="middle">Tail · red ×2 (A3)</text>
+<circle cx="1145" cy="756" r="2.6" fill="#6d8a12"/>
+<rect x="1141" y="785.0" width="8" height="22" fill="#fff" stroke="#6d8a12" stroke-width="1.4"/>
+<path d="M1145 756 L1145 785.0" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1145 807.0 L1145 836" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1152" y="799.0" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">R</text>
+<path d="M1145 836 L1145 846" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1138 846 L1152 846 L1145 857 Z" fill="#ef5350" stroke="#333" stroke-width="1"/>
+<line x1="1138" y1="858" x2="1152" y2="858" stroke="#333" stroke-width="1.6"/>
+<path d="M1154 848 l6 -5 M1157 851 l6 -5" stroke="#999" stroke-width="1"/>
+<text x="1155" y="868" font-size="8" fill="#444" font-weight="normal" text-anchor="start">red</text>
+<path d="M1145 858 L1145 892" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="1145" cy="892" r="2.6" fill="#111111"/>
+<circle cx="1200" cy="756" r="2.6" fill="#6d8a12"/>
+<rect x="1196" y="785.0" width="8" height="22" fill="#fff" stroke="#6d8a12" stroke-width="1.4"/>
+<path d="M1200 756 L1200 785.0" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1200 807.0 L1200 836" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1207" y="799.0" font-size="8.5" fill="#333" font-weight="normal" text-anchor="start">R</text>
+<path d="M1200 836 L1200 846" fill="none" stroke="#6d8a12" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1193 846 L1207 846 L1200 857 Z" fill="#ef5350" stroke="#333" stroke-width="1"/>
+<line x1="1193" y1="858" x2="1207" y2="858" stroke="#333" stroke-width="1.6"/>
+<path d="M1209 848 l6 -5 M1212 851 l6 -5" stroke="#999" stroke-width="1"/>
+<text x="1210" y="868" font-size="8" fill="#444" font-weight="normal" text-anchor="start">red</text>
+<path d="M1200 858 L1200 892" fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="1200" cy="892" r="2.6" fill="#111111"/>
+<path d="M380 892 L1265 892" fill="none" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M1265 695 L1265 892" fill="none" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
+<circle cx="1265" cy="695" r="2.6" fill="#111111"/>
+<text x="1258" y="904" font-size="8" fill="#111" font-weight="normal" text-anchor="end">LED GND → common GND</text>
+<rect x="20" y="712" width="315" height="196" rx="6" fill="#fff" stroke="#d5d9de"/>
+<text x="30" y="728" font-size="10" fill="#111" font-weight="bold" text-anchor="start">LED current budget</text>
+<text x="30" y="746" font-size="8.8" fill="#444" font-weight="normal" text-anchor="start">Each Nano pin drives 2 LEDs: keep each LED ≤ 10 mA</text>
+<text x="30" y="760" font-size="8.8" fill="#444" font-weight="normal" text-anchor="start">so the pin stays ≤ 20 mA (abs. max 40 mA).</text>
+<text x="30" y="774" font-size="8.8" fill="#444" font-weight="normal" text-anchor="start">R ≈ (5 V − Vf) / 10 mA:</text>
+<text x="30" y="788" font-size="8.8" fill="#444" font-weight="normal" text-anchor="start">   white Vf ≈ 3.0 V  →  R ≥ 200 Ω</text>
+<text x="30" y="802" font-size="8.8" fill="#444" font-weight="normal" text-anchor="start">   yellow / red Vf ≈ 2.0 V  →  R ≥ 330 Ω</text>
+<text x="30" y="816" font-size="8.8" fill="#444" font-weight="normal" text-anchor="start">All 10 on ≈ 100 mA from the 5 V rail — fine for Buck A.</text>
+<text x="30" y="830" font-size="8.8" fill="#444" font-weight="normal" text-anchor="start">Check your fitted resistors: if a channel draws</text>
+<text x="30" y="844" font-size="8.8" fill="#444" font-weight="normal" text-anchor="start">> 20 mA, add an NPN (2N2222/BC547) low-side switch.</text>
+<text x="30" y="858" font-size="8.8" fill="#444" font-weight="normal" text-anchor="start">Signals blink in firmware; left+right = hazards.</text>
+<text x="30" y="872" font-size="8.8" fill="#444" font-weight="normal" text-anchor="start">Hazards also flash on their own if the app or the</text>
+<text x="30" y="886" font-size="8.8" fill="#444" font-weight="normal" text-anchor="start">ESP32 link drops.</text>
+<rect x="20" y="922" width="1260" height="84" rx="6" fill="#fff" stroke="#d5d9de"/>
+<text x="30" y="940" font-size="10" fill="#111" font-weight="bold" text-anchor="start">Wire colours</text>
+<line x1="30" y1="957" x2="54" y2="957" stroke="#d32f2f" stroke-width="2.4"/>
+<text x="62" y="960" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">8.4 V battery (after SW1) → bucks IN, driver VM</text>
+<line x1="345" y1="957" x2="369" y2="957" stroke="#d81b78" stroke-width="2.4"/>
+<text x="377" y="960" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">6 V servo rail (Buck B) → servo V+</text>
+<line x1="660" y1="957" x2="684" y2="957" stroke="#f59e0b" stroke-width="2.4"/>
+<text x="692" y="960" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">5 V logic rail (Buck A) → ESP32-CAM, Nano</text>
+<line x1="975" y1="957" x2="999" y2="957" stroke="#111111" stroke-width="2.4"/>
+<text x="1007" y="960" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">Ground — one common bus, every GND joins it</text>
+<line x1="30" y1="974" x2="54" y2="974" stroke="#2e9d4e" stroke-width="2.4"/>
+<text x="62" y="977" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">Motor outputs (driver → motor)</text>
+<line x1="345" y1="974" x2="369" y2="974" stroke="#2f6fd6" stroke-width="2.4"/>
+<text x="377" y="977" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">PWM + enable (Nano → drivers)</text>
+<line x1="660" y1="974" x2="684" y2="974" stroke="#7e3fb8" stroke-width="2.4"/>
+<text x="692" y="977" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">Serial (ESP32 ↔ Nano)</text>
+<line x1="975" y1="974" x2="999" y2="974" stroke="#13a3a3" stroke-width="2.4"/>
+<text x="1007" y="977" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">Servo signal (3.3 V)</text>
+<line x1="30" y1="991" x2="54" y2="991" stroke="#8d5a2b" stroke-width="2.4"/>
+<text x="62" y="994" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">Battery sense (divider → A0)</text>
+<line x1="345" y1="991" x2="369" y2="991" stroke="#6d8a12" stroke-width="2.4"/>
+<text x="377" y="994" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">LED channel (Nano pin → R → LED → GND)  NEW</text>
+<rect x="20" y="1016" width="1260" height="208" rx="6" fill="#fff" stroke="#d5d9de"/>
+<text x="30" y="1034" font-size="10" fill="#111" font-weight="bold" text-anchor="start">Build notes (v3 changes marked ★)</text>
+<text x="30" y="1052" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">1. Two bucks: Buck A 5.0 V for ESP32-CAM + Nano, Buck B 6.0 V for servos only. Set each with the</text>
+<text x="46" y="1069" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">multimeter BEFORE connecting loads.</text>
+<text x="30" y="1086" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">2. Claw servo on GPIO12 (GPIO14 is the SD clock). R5 10k pull-down keeps GPIO12 LOW at boot.</text>
+<text x="30" y="1103" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">3. SD card in 1-bit mode: SD_MMC.begin("/sdcard", true); — frees GPIO4/12/13. Keep GPIO2, 14, 15 free.</text>
+<text x="30" y="1120" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">4. ★ Servos: firmware drives them on LEDC channels 2/3 (timer 1); the flash LED (GPIO4) is the</text>
+<text x="46" y="1137" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">camera lamp on channel 4 (timer 2). LEDC timer 0 stays with the camera clock.</text>
+<text x="30" y="1154" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">5. ★ Nano → ESP link: D4 (TX) → R3 1k → GPIO3, R4 2k to GND (5 V → 3.3 V). 38400 baud (SoftwareSerial),</text>
+<text x="46" y="1171" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">framed + CRC-8 so the ESP32 boot-ROM output on the same UART is ignored.</text>
+<text x="30" y="1188" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">6. ★ First ESP32 flash: unplug the D4 → GPIO3 wire. After that, flash over WiFi (OTA) — nothing to unplug.</text>
+<text x="30" y="1205" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">7. Nano D7 → both nSLEEP: drivers stay off until the firmware enables them — no motor twitch at boot.</text>
+<text x="650" y="1052" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">8. Battery on the Nano: R1/R2 10k divider on A0. Pack V = A0 volts × 2, sent to the ESP32 at 5 Hz.</text>
+<text x="650" y="1069" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">9. ★ 6 V N20s on 8.4 V: firmware caps duty at 6 V ÷ pack voltage (≈71 % full, more as it drains).</text>
+<text x="666" y="1086" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">C2 100 µF at each driver VM, 0.1 µF across each motor.</text>
+<text x="650" y="1103" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">10. SW1 cuts everything incl. the divider — switch off (or unplug) when stored.</text>
+<text x="650" y="1120" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">11. ★ LEDs on the Nano: D8 front white ×2, D12 front yellow ×2, A1 left signals, A2 right signals,</text>
+<text x="666" y="1137" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">A3 tail red ×2. Anode → resistor → pin; cathode → GND. See the current budget box.</text>
+<text x="650" y="1154" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">12. ★ Nano D13 (onboard LED): solid = driving, slow blink = no app, fast blink = no ESP32.</text>
+<text x="650" y="1171" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">13. ★ Safety: no app for 0.5 s → motors stop + hazards; Nano hears no ESP32 for 0.3 s → brake,</text>
+<text x="666" y="1188" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">3 s → drivers sleep. Battery < 6.4 V for 3 s → motors disabled until recharged.</text>
+<text x="650" y="1205" font-size="8.8" fill="#333" font-weight="normal" text-anchor="start">14. ★ Free for later: Nano A4/A5 (I²C — IMU, distance sensor), A6/A7 (analog in only).</text>
+</svg>

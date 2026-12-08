@@ -38,8 +38,9 @@ real physical order, which is what licenses drawing them as a stack.
   hierarchy: 125% for names, 112% for titles, 100% for reading, 82% for
   metadata. No all-caps labels, no monospace, no middle-dot meta strings, no
   `→` on links.
-- **Drawings** (`GaugeDrawing`, `RobotDrawing`) are line-art stand-ins until
-  Keith sends photos; captions say so. Replace them, do not decorate them.
+- **Gauge visuals are real renders** (`GaugeScreens`, from the simulator, which
+  runs the board's code), shown as discs. `RobotDrawing` is a line-art
+  stand-in until Keith sends photos; its caption says so.
 - **Performance is part of the brief:** zero client-side JS, one 90KB font (from @fontsource-variable/archivo@5.3.1, installed by the `prebuild` script so the lockfile stays untouched).
 
 ## Facts — get these right
@@ -112,19 +113,35 @@ real physical order, which is what licenses drawing them as a stack.
   language.
 - **Telemetri is removed from the site** at Keith's request (2026-12-08). Do
   not bring it back, and never mention Damoov.
-- **Digital gauge** (working): ESP32-S3 driving a round AMOLED via LVGL, with an
-  animated Commerin boot screen on ignition. Custom daughterboard gets the car's
-  sensor signals into the ESP32-S3; designed in Fusion 360 with SnapEDA parts,
-  fabricated by PCBWay. A companion app ties phone and gauge together. Repo
-  named by Keith as `Baranga69/gauge-display`, but it returned 404 through the
-  authenticated GitHub connector on 2026-12-08 — confirm the name/owner. Do not
-  link it until it is public. Next: a rectangular
-  display replacing the whole cluster.
-- **Tracked robot**: skid-steer, Arduino Nano + ESP32-CAM, two DRV8833, two
-  MP1584 bucks, N20 motors, MG90S servos on a two-joint arm and claw,
-  electronics on 3D-printed perfboard carriers in a two-board standoff stack.
-  Controlled by apps Keith wrote. Repo named as `Baranga69/robot-controller`;
-  also 404 through the connector on 2026-12-08 — same as above.
+- **Digital gauge** — verified from `Baranga69/gauge-display` (private) on
+  2026-12-08. Waveshare ESP32-S3 board with a 1.75" 466×466 round AMOLED
+  (CO5300); ESP-IDF 6.1 + LVGL 9.6; 25 swipeable screens; BLE link with passkey
+  pairing/bonding, protocol unit-tested in Kotlin (`app/protocol`) and C
+  (`display/src/link`). Android companion app (Kotlin, Compose) with a
+  background service that auto-starts when the display is in range; feeds
+  music, OsmAnd navigation, heading, tilt, calls, clock, brightness; builds the
+  display's C UI with the NDK for live previews. Rendering work: per-frame CPU
+  down 2–6×, boost screen 16 → 49–62 fps, horizon 12 → 27–29 fps
+  (`docs/rendering-performance.md`). Commerin dotted-wordmark intro screen.
+  **Engine data (Link ECU over CAN) and the on-board IMU are NOT connected yet**
+  — engine data and G-force are still simulated, hence the "on the bench"
+  status. The daughterboard (Fusion 360, SnapEDA, PCBWay) is Keith's own and is
+  not documented in the repo; do not describe what it does beyond connecting
+  the display to the car until he says. Screen renders on the site come from
+  `docs/screens/` in that repo.
+- **Tracked robot ("Ripsaw")** — verified from `Baranga69/robot-controller`
+  (private) on 2026-12-08. Android app (Kotlin, Compose) builds its controls
+  from a manifest the robot sends; BLE primary link (GATT, newline-delimited
+  JSON, MTU 247), Wi-Fi WebSocket fallback + OTA. ESP32-CAM bridge (BLE/Wi-Fi,
+  servos, lamp) talks to an Arduino Nano (tracks, arm motor, LEDs, battery,
+  watchdog) over UART 38400 with a binary framing tested against garbage and
+  all single-bit flips. Link loss stops the tracks within ~0.5 s and flashes
+  hazards. Hardware: DRV8833 #1 tracks, #2 arm motor; MP1584 bucks at 5 V
+  (logic) and 6 V (MG90S bucket/claw servos); duty capped from pack voltage
+  for 6 V N20s on 8.4 V. **Per HANDOFF.md (2026-11-23) nothing had run on the
+  real robot yet** — the site claims tests against a simulated robot only. Arm,
+  bucket and claw are not fitted yet. Wiring diagram is published at
+  `public/robot-wiring-v3.svg` (copied from `hardware/wiring_v3.svg`).
 - **Mazda Verisa parts**: coolant reservoir cap, washer tank cap, right-hand
   door sail garnish mirrored from the left, modelled in Fusion 360 for the A1.
 - **Commerin** is Keith's engineering/electronics brand (Commerin Limited).
@@ -147,16 +164,14 @@ real physical order, which is what licenses drawing them as a stack.
 
 ## Open tasks
 
-Blocked on Keith — do not invent any of these (TODOs mark them in index.astro):
-
-1. **Gauge `link` layer**: how the daughterboard reads the car (OBD-II, CAN,
-   analog senders) and whether the app talks BLE or Wi-Fi.
-2. **Gauge app**: native Compose or Flutter, and what it does.
-3. **Robot `link` layer and apps**: control link and the app platform(s).
-4. **Photos/video** of the gauge, daughterboard and robot to replace drawings.
-5. Whether to make `gauge-display` / `robot-controller` public so they can be
+1. **Daughterboard detail**: what it carries (CAN transceiver? power?) and
+   photos/renders of the PCB. Ask Keith.
+2. **Robot first drive**: once it has run on the hardware, say so; until then
+   the site claims only simulated-robot testing.
+3. **Photos/video** of the gauge in hand, the board and the robot.
+4. Whether to make `gauge-display` / `robot-controller` public so they can be
    linked.
-6. **Kamusi case study** (noun classes, Bantu morphology in the schema). Ask first.
+5. **Kamusi case study** (noun classes, Bantu morphology in the schema). Ask first.
 
 ## Working style
 

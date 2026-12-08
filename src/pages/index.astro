@@ -2,15 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Plate from '../components/Plate.astro';
 import Project from '../components/Project.astro';
-import GaugeDrawing from '../components/GaugeDrawing.astro';
+import GaugeScreens from '../components/GaugeScreens.astro';
 import RobotDrawing from '../components/RobotDrawing.astro';
 import { layers } from '../data/layers';
 
 /* What Keith does at each layer — one line each, shown on the hero stack. */
 const layerLines = {
   app: 'Kotlin and Jetpack Compose, and Flutter where one codebase has to cover both platforms. Android on the Play Store since 2021, plus the apps that drive my own hardware.',
-  link: 'What crosses the boundary, and what is kept from crossing it: payments that still settle on bad networks, APIs that decide what a client may see, and a phone talking to a board.',
-  firmware: 'ESP32-S3 and Arduino, with LVGL for anything that has to look good on a small screen.',
+  link: 'What crosses the boundary, and what is kept from crossing it: payments that still settle on bad networks, APIs that decide what a client may see, and Bluetooth protocols I write and test from both ends.',
+  firmware: 'ESP-IDF on the ESP32-S3, Arduino on the Nano and ESP32-CAM, and LVGL for anything that has to look good on a small screen.',
   board: 'Custom PCBs laid out in Fusion 360 and made at PCBWay. Motor drivers, power regulation, rework when it goes wrong.',
   body: 'Fusion 360 and a Bambu Lab A1. Three years of printing parts that hold boards, fit cars and survive being used.',
 };
@@ -22,20 +22,20 @@ const projects = [
   {
     id: 'gauge',
     title: 'Digital gauge',
+    status: 'on the bench',
     summary:
-      'A round AMOLED gauge for the car, driven by an ESP32-S3 and fed by a daughterboard I designed, with a companion app on the phone that ties the two together. Working.',
+      'A replacement for a dead gauge in the car: a 1.75-inch round AMOLED on an ESP32-S3, running 25 screens I designed, fed by a companion app on the phone and, next, by the engine computer.',
     drawing: 'gauge',
     layers: {
-      /* TODO(Keith): name the app's job (themes, limits, logging, live view) and its stack. */
-      app: 'A companion app on the phone, built to pair with the gauge and work alongside it.',
-      /* TODO(Keith): add `link` once confirmed — BLE or Wi-Fi, and what goes over it. */
+      app: 'Kotlin and Compose. A background service starts by itself when the display comes into range and feeds it music, turn-by-turn directions from OsmAnd, compass heading, tilt, calls and the time. The app builds the display\'s own C interface with the NDK, so its previews are the real screens, not pictures of them.',
+      link: 'Bluetooth LE with passkey pairing and bonding, over a protocol I wrote and unit-tested from both ends: Kotlin on the phone, C on the display. It reconnects on its own and resends everything each time it does.',
       firmware:
-        'ESP32-S3 driving the AMOLED through LVGL. Turn the key and it plays an animated Commerin boot screen before the needles come up.',
+        'ESP-IDF and LVGL 9, rendered in software and pushed over QSPI. Redrawing only what changed cut per-frame CPU two to six times; the boost screen went from 16 frames a second to around 60. A PC simulator runs the same UI code for design work, and the display opens with an animated Commerin intro.',
       board:
-        'A custom daughterboard that does the awkward part: getting the car\'s sensor signals into the ESP32-S3 cleanly. Laid out in Fusion 360 with footprints from SnapEDA, fabricated by PCBWay.',
+        'A daughterboard I designed in Fusion 360, with parts from SnapEDA, made at PCBWay, to connect the display to the car. Engine data from the Link ECU over CAN is the next step.',
     },
-    note: 'Next: a wider rectangular display that replaces the whole cluster, not just one dial.',
-    stack: ['ESP32-S3', 'LVGL', 'AMOLED', 'Fusion 360 Electronics', 'SnapEDA', 'PCBWay'],
+    note: 'Next: CAN data from the ECU, the board\'s own IMU for G-force, and fitting it in the car.',
+    stack: ['ESP32-S3', 'ESP-IDF', 'LVGL 9', 'C', 'Kotlin', 'Jetpack Compose', 'BLE GATT', 'Android NDK', 'Fusion 360 Electronics'],
   },
   {
     id: 'tappi',
@@ -55,17 +55,20 @@ const projects = [
   {
     id: 'robot',
     title: 'Tracked robot',
+    href: 'robot-wiring-v3.svg',
+    hrefLabel: 'Wiring diagram',
     summary:
-      'A skid-steer robot on tracks, with a camera and a two-joint arm and claw, controlled from apps I wrote for it.',
+      'A tracked skid-steer robot, Ripsaw, and the phone app that drives it. The app knows nothing about this robot in advance: the robot sends a manifest of what it can do, and the app builds its controls from that.',
     drawing: 'robot',
     layers: {
-      /* TODO(Keith): platform and what each app does; add `link` (Wi-Fi via the ESP32-CAM? BLE?). */
-      app: 'The control software is mine too, so the whole robot, from the screen you drive it with to the motors, is one design.',
-      firmware: 'An Arduino Nano and an ESP32-CAM, two microcontrollers that have to agree with each other before the robot agrees with you.',
-      board: 'Two DRV8833 motor drivers, two MP1584 buck converters for clean rails, N20 gear motors and MG90S servos on the arm and claw.',
-      body: 'Electronics mounted on 3D-printed perfboard carriers, stacked two boards high on standoffs.',
+      app: 'Kotlin and Compose: a joystick with deadzone and expo shaping, live battery and signal telemetry, and controls that appear as the robot reports them. Unit-tested on the protocol, the framing and the stick shaping, and run against a simulated robot.',
+      link: 'Bluetooth LE as the main control link, with newline-delimited JSON over GATT; a Wi-Fi WebSocket as the fallback and for over-the-air updates. Between the two boards, a binary serial protocol that is tested against garbage and every single-bit error.',
+      firmware: 'An ESP32-CAM talks to the phone and drives the servos; an Arduino Nano drives the motors, lights and battery monitoring. If the link drops, the tracks stop within half a second and the hazards flash.',
+      board: 'Two DRV8833 motor drivers, one for the tracks and one for the arm, and two MP1584 buck converters: 5 V for logic, 6 V for the MG90S servos. Motor duty is capped from the pack voltage, so 6 V N20 motors survive an 8.4 V battery.',
+      body: 'Electronics mounted on 3D-printed perfboard carriers, stacked two boards high on standoffs, with printed gears on the N20s.',
     },
-    stack: ['Arduino Nano', 'ESP32-CAM', 'DRV8833', 'MP1584', 'MG90S', 'Fusion 360', 'Bambu Lab A1'],
+    note: 'Next: the arm, bucket and claw as they are fitted, then the camera back on over Wi-Fi.',
+    stack: ['Kotlin', 'Jetpack Compose', 'BLE GATT', 'WebSocket', 'ESP32-CAM', 'Arduino Nano', 'PlatformIO', 'DRV8833', 'MP1584', 'Fusion 360'],
   },
   {
     id: 'kamusi',
@@ -95,6 +98,12 @@ const projects = [
 ];
 
 /* Which projects touch each layer, for the links on the hero stack. */
+/* Relative hrefs are files in public/, served under the site's base path. */
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+for (const p of projects) {
+  if (p.href && !/^https?:/.test(p.href)) p.href = base + p.href;
+}
+
 const byLayer = Object.fromEntries(
   layers.map((l) => [l.key, projects.filter((p) => p.layers[l.key])]),
 );
@@ -174,7 +183,7 @@ const roles = [
       <h2 class="section__title" id="work-h">Builds</h2>
       {projects.map((p) => (
         <Project {...p}>
-          {p.drawing === 'gauge' && <GaugeDrawing />}
+          {p.drawing === 'gauge' && <GaugeScreens />}
           {p.drawing === 'robot' && <RobotDrawing />}
         </Project>
       ))}
