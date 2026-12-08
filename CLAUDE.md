@@ -68,7 +68,12 @@ real physical order, which is what licenses drawing them as a stack.
   targeting wasm32-wasi: `pip install ziglang`; emsdk downloads are blocked in
   the build sandbox). Engine data is the simulator's — say so, as the caption
   does.
-- **Tappi flow diagram** (`TappiFlow.astro`): question + tool list go to
+- **Tappi diagrams, three in a row (2026-12-08):** `TappiIngest.astro` (SMS →
+  regex engine → categorised into SQLite → budgets, timeline, chat; the
+  under-15 s onboarding span), `TappiCategories.astro` (filing a payment makes
+  a rule and sends one vote; crowd consensus becomes the default for new
+  users), then the assistant diagram.
+- **Tappi assistant diagram** (`TappiFlow.astro`): question + tool list go to
   DeepSeek, only a tool name comes back, the tool runs on SQLite on the phone,
   the chart is drawn; a purple dot follows the path (SMIL, hidden under
   reduced motion). Full width under the summary so its text stays readable.
@@ -156,6 +161,23 @@ real physical order, which is what licenses drawing them as a stack.
   not. There is also a real tension to resolve: the page claims on-device
   parsing and classification, and a 2.7x ANR rate points at main-thread
   database/IO work.
+- **Tappi app features (Keith, 2026-12-08):** transactions come from the user's
+  SMS confirmations from M-Pesa and their banks, parsed by a regex engine that
+  is always being extended. Adaptive categories: file a payment and new ones
+  from that business follow, optionally its history too. Crowd-sourced
+  categories: one vote per user per business on the server; consensus becomes
+  the auto-categorisation default for new users. (The site says only the vote
+  — business + category — crosses over; confirm with Keith if challenged.)
+  Budgets: auto-built from categories pre-seeded with common Kenyan brands,
+  then refined by the user. Timeline calendar back as far as payments go
+  (his own: eight years, to his first M-Pesa payment at university), with
+  year/month/week/day summaries, interactive, by category. The assistant's
+  tools are the same queries the screens use, answered with the app's own
+  widgets and cards. **Result he is proud of:** app halved 40 MB → 20 MB, and
+  onboarding under 15 s from SMS permission to first ingested, auto-categorised
+  payments. Do not describe the app as "for small businesses".
+- MTN Thryve, MTN GoDigital, PBP Agent (and by implication Tappi Link) are
+  deprecated; the site says "all but Tappi since retired".
 - **Scale: ~10,000 installs, ~2,000 DAU** (Keith confirmed 2026-09-14; the CV of
   the same date says 2,000, superseding the 1,000 he gave on 09-11). The older
   "~15,000 active users" from the July CV is dead — it exceeded the install base,
