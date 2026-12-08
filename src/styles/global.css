@@ -280,6 +280,8 @@ a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
 .bench .f { fill: var(--paper); }
 .bench .r { stroke-width: 0.8; opacity: 0.3; }
 .bench .dot { fill: var(--graphite); stroke: none; opacity: 0.55; }
+.bench .a-dot { fill: var(--accent); opacity: 1; }
+.bench .t { fill: var(--ink); stroke: none; font-family: var(--sans); font-size: 10px; font-stretch: var(--semi); font-weight: 650; }
 
 @media (prefers-reduced-motion: no-preference) {
   .bench g > * {
@@ -291,7 +293,7 @@ a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
     animation: sketch 900ms ease-out backwards, fill-in 500ms ease-out backwards;
     animation-delay: calc(var(--d) + var(--k) * 45ms), calc(var(--d) + var(--k) * 45ms + 600ms);
   }
-  .bench .dot { animation: arrive 400ms ease-out backwards; animation-delay: calc(var(--d) + var(--k) * 12ms); }
+  .bench .dot, .bench .t { animation: arrive 400ms ease-out backwards; animation-delay: calc(var(--d) + var(--k) * 12ms); }
 }
 /* Easter egg: once the sketch is finished, the printer's spool turns slowly. */
 .bench .spool { transform-box: view-box; transform-origin: 514px 80px; }
