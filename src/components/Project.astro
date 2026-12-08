@@ -1,0 +1,51 @@
+---
+/**
+ * One build, written up layer by layer.
+ *
+ * id        anchor, linked from the hero stack
+ * title     project name
+ * href      optional public link (repo, store listing) — never a private repo
+ * hrefLabel what the link opens, in plain words
+ * status    optional, e.g. "in progress"
+ * summary   one or two sentences: what it is
+ * layers    { app?, link?, firmware?, board?, body? } — prose per layer it touches
+ * note      optional aside
+ * stack     optional list of tools
+ */
+import StackGlyph from './StackGlyph.astro';
+import { layers as order, type LayerKey } from '../data/layers';
+
+const { id, title, href, hrefLabel, status, summary, layers = {}, note, stack = [] } = Astro.props;
+const touched = order.filter((l) => layers[l.key]);
+const keys = touched.map((l) => l.key) as LayerKey[];
+---
+
+<article class="project" id={id}>
+  <StackGlyph touches={keys} />
+  <div class="project__body">
+    <header class="project__head">
+      <h3 class="project__title">{title}</h3>
+      {status && <span class="project__status">{status}</span>}
+    </header>
+    <p class="project__summary">{summary}</p>
+
+    <slot />
+
+    <dl class="layers">
+      {touched.map((l) => (
+        <div class="layers__row">
+          <dt>{l.name}</dt>
+          <dd>{layers[l.key]}</dd>
+        </div>
+      ))}
+    </dl>
+
+    {note && <p class="project__note">{note}</p>}
+    {(stack.length > 0 || href) && (
+      <p class="project__foot">
+        {stack.length > 0 && <span class="project__stack">{stack.join(', ')}</span>}
+        {href && <a class="project__link" href={href} rel="noopener">{hrefLabel}</a>}
+      </p>
+    )}
+  </div>
+</article>

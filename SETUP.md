@@ -26,39 +26,9 @@ exists to publish to.
 
 ## Fonts
 
-Self-hosted, not fetched from Google at runtime. The files in
-`src/assets/fonts/` are generated — do not hand-edit them:
-
-```bash
-python3 -m venv .venv && .venv/bin/pip install fonttools brotli
-.venv/bin/python scripts/build-fonts.py
-```
-
-Astro's `fontProviders.google()` cannot be used here: it resolves only the
-`wght` axis, so Newsreader arrives pinned at 16pt with no `opsz` and
-`font-optical-sizing: auto` silently stops working. The script requests the axis
-explicitly, subsets to the codepoints the page renders, narrows `wght`, and pins
-`opsz` on the italic. Adding copy that needs a glyph outside the shipped subsets
-means editing `SHIP` / the unicode ranges in that script and re-running it.
-
-## Structure
-
-```
-src/
-  layouts/Base.astro       shell, fonts, meta
-  components/Entry.astro   one lexicon entry
-  pages/index.astro        all content lives here, as data at the top
-  styles/global.css        tokens, then layout
-```
-
-Content is arrays at the top of `index.astro` — `work` and `bench`. Adding a
-project means adding an object, not touching markup.
-
-## Entry fields
-
-- `headword` — the name
-- `classifier` — italic gloss in dictionary voice (`n., Android`)
-- `href` — optional link on the headword
-- `senses` — array of strings, rendered as numbered senses
-- `note` — optional italic aside
-- `stack` — optional array of technologies
+One variable face, Archivo, with both the `wght` and `wdth` axes. The design
+uses width (expanded / normal / condensed) as its hierarchy, so the width axis
+is not optional. It is self-hosted: the latin slice of the `wdth` build comes
+from `@fontsource-variable/archivo@5.3.1`, which `npm run font` installs
+without touching the lockfile (it runs automatically before `dev` and `build`),
+and is bundled by Vite at build time. No third-party requests at runtime.

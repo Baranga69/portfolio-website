@@ -1,0 +1,22 @@
+---
+/**
+ * A small exploded stack: five plates, filled where the project does work.
+ * It is the index of the whole site — at a glance, which builds go all the way
+ * down and which stop at the screen.
+ */
+import { layers, type LayerKey } from '../data/layers';
+
+interface Props { touches: LayerKey[] }
+const { touches } = Astro.props;
+const names = layers.filter((l) => touches.includes(l.key)).map((l) => l.name.toLowerCase());
+const label = `Layers: ${names.join(', ')}`;
+---
+
+<svg class="glyph" viewBox="0 0 44 70" role="img" aria-label={label}>
+  {layers.map((l, i) => (
+    <path
+      class:list={['glyph__plate', { 'is-on': touches.includes(l.key) }]}
+      d={`M10 ${6 + i * 13} L42 ${6 + i * 13} L34 ${14 + i * 13} L2 ${14 + i * 13} Z`}
+    />
+  ))}
+</svg>

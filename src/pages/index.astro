@@ -1,175 +1,229 @@
 ---
 import Base from '../layouts/Base.astro';
-import Entry from '../components/Entry.astro';
+import Plate from '../components/Plate.astro';
+import Project from '../components/Project.astro';
+import GaugeDrawing from '../components/GaugeDrawing.astro';
+import RobotDrawing from '../components/RobotDrawing.astro';
+import { layers } from '../data/layers';
 
-/* Work — professional first, then personal projects.
-   The classifier carries the distinction: "at Tappi" marks shipped
-   production work; the rest are Keith's own. */
-const work = [
+/* What Keith does at each layer — one line each, shown on the hero stack. */
+const layerLines = {
+  app: 'Kotlin and Jetpack Compose, and Flutter where one codebase has to cover both platforms. Android on the Play Store since 2021, plus the apps that drive my own hardware.',
+  link: 'What crosses the boundary, and what is kept from crossing it: payments that still settle on bad networks, APIs that decide what a client may see, and a phone talking to a board.',
+  firmware: 'ESP32-S3 and Arduino, with LVGL for anything that has to look good on a small screen.',
+  board: 'Custom PCBs laid out in Fusion 360 and made at PCBWay. Motor drivers, power regulation, rework when it goes wrong.',
+  body: 'Fusion 360 and a Bambu Lab A1. Three years of printing parts that hold boards, fit cars and survive being used.',
+};
+
+/* Builds, written up by layer. Order: the one that goes all the way down,
+   then the production proof, then the rest.
+   Keep private repos out of `href` — a visitor would get a 404. */
+const projects = [
   {
-    headword: 'Tappi: Caller ID & Expenses',
-    classifier: 'n., Kotlin, at Tappi',
+    id: 'gauge',
+    title: 'Digital gauge',
+    summary:
+      'A round AMOLED gauge for the car, driven by an ESP32-S3 and fed by a daughterboard I designed, with a companion app on the phone that ties the two together. Working.',
+    drawing: 'gauge',
+    layers: {
+      /* TODO(Keith): name the app's job (themes, limits, logging, live view) and its stack. */
+      app: 'A companion app on the phone, built to pair with the gauge and work alongside it.',
+      /* TODO(Keith): add `link` once confirmed — BLE or Wi-Fi, and what goes over it. */
+      firmware:
+        'ESP32-S3 driving the AMOLED through LVGL. Turn the key and it plays an animated Commerin boot screen before the needles come up.',
+      board:
+        'A custom daughterboard that does the awkward part: getting the car\'s sensor signals into the ESP32-S3 cleanly. Laid out in Fusion 360 with footprints from SnapEDA, fabricated by PCBWay.',
+    },
+    note: 'Next: a wider rectangular display that replaces the whole cluster, not just one dial.',
+    stack: ['ESP32-S3', 'LVGL', 'AMOLED', 'Fusion 360 Electronics', 'SnapEDA', 'PCBWay'],
+  },
+  {
+    id: 'tappi',
+    title: 'Tappi: Caller ID & Expenses',
     href: 'https://play.google.com/store/apps/details?id=app.tappi.aicontactmanager',
-    senses: [
-      'A caller ID and expense manager for small businesses: who is calling, and what the money did. Built from the ground up — around ten thousand installs, two thousand of them opening it on any given day.',
-      'Local-first for privacy, not merely for patchy networks: transactions are parsed and classified on the handset and stay there. The on-device SQLite database is the system of record, with the schema design and versioned migrations that implies.',
-      'Parsing and classification by regex, heuristics and rules, reconciled across several payment sources so income and expense land in the right place.',
-      'A chat assistant, also mine. An orchestration layer hands DeepSeek the question and the app\'s tool definitions and asks it for one thing only: which tool to run. The tool executes locally against the on-device data, and the app draws the result as a chart inside the conversation.',
-      'Which is what keeps it honest. The model never receives a figure, so it is never in a position to invent one — hallucinated arithmetic is not a risk mitigated here so much as one the architecture removes.',
-      'Unit tests cover essentially every feature in the app, and CI runs them on every build.',
-    ],
+    hrefLabel: 'Play Store listing',
+    status: 'at Tappi',
+    summary:
+      'A caller ID and expense manager for small businesses: who is calling, and what the money did. Built from the ground up; around ten thousand installs, two thousand of them opening it on any given day.',
+    layers: {
+      app: 'Local-first for privacy, not just for patchy networks. Transactions are parsed and classified on the handset by regex, heuristics and rules, and stay there. On-device SQLite is the system of record, with the schema design and versioned migrations that implies. Unit tests cover essentially every feature, and CI runs them on every build.',
+      link: 'A chat assistant, also mine. An orchestration layer hands DeepSeek the question and the app\'s tool definitions and asks it one thing: which tool to run. The tool runs locally and the app draws the answer as a chart. The model never receives a figure, so it is never in a position to invent one.',
+    },
     note: 'Sensitive financial data, so the interface decisions were mine to own. Clarity first, then trust, then convenience.',
     stack: ['Kotlin', 'Jetpack Compose', 'MVVM', 'Hilt', 'SQLite', 'Retrofit / OkHttp', 'LLM tool-calling', 'Firebase', 'CI/CD'],
   },
   {
-    headword: 'Telemetri',
-    classifier: 'n., Android, in progress',
-    href: 'https://github.com/Baranga69/Telemetri',
-    senses: [
-      'A driver-behaviour and trip telematics stack, built from the sensors up rather than assembled from a vendor SDK — and then packaged as an SDK of its own.',
-      'An argument that the parts a commercial provider abstracts away — trip segmentation, noisy accelerometer data, deciding what counts as a hard brake — are the parts worth understanding.',
-    ],
-    note: 'Damoov solves this commercially. I wanted to know how, and then whether I could hand it to someone else.',
-    stack: ['Kotlin', 'Coroutines', 'Hilt', 'Room', 'WorkManager', 'Retrofit / OkHttp', 'Play Services Location', 'Android sensors'],
+    id: 'robot',
+    title: 'Tracked robot',
+    summary:
+      'A skid-steer robot on tracks, with a camera and a two-joint arm and claw, controlled from apps I wrote for it.',
+    drawing: 'robot',
+    layers: {
+      /* TODO(Keith): platform and what each app does; add `link` (Wi-Fi via the ESP32-CAM? BLE?). */
+      app: 'The control software is mine too, so the whole robot, from the screen you drive it with to the motors, is one design.',
+      firmware: 'An Arduino Nano and an ESP32-CAM, two microcontrollers that have to agree with each other before the robot agrees with you.',
+      board: 'Two DRV8833 motor drivers, two MP1584 buck converters for clean rails, N20 gear motors and MG90S servos on the arm and claw.',
+      body: 'Electronics mounted on 3D-printed perfboard carriers, stacked two boards high on standoffs.',
+    },
+    stack: ['Arduino Nano', 'ESP32-CAM', 'DRV8833', 'MP1584', 'MG90S', 'Fusion 360', 'Bambu Lab A1'],
   },
   {
-    headword: 'Kamusi 2.0',
-    classifier: 'n., lexicography',
+    id: 'kamusi',
+    title: 'Kamusi 2.0',
     href: 'https://github.com/Baranga69/Kamusi-2.0',
-    senses: [
-      'Swahili definitions, digitised into a structured and queryable lexicon.',
-      'The observation behind it: an English speaker has a good dictionary in every app store, and a Swahili speaker does not have one that is genuinely ubiquitous.',
-    ],
-    note: 'The lexicon is the unglamorous half. It is also the half everything else depends on.',
-    stack: ['Kotlin', 'SQLite / FTS', 'Structured data modelling'],
+    hrefLabel: 'Repository on GitHub',
+    status: 'in progress',
+    summary:
+      'A Swahili-first dictionary. An English speaker has a good dictionary in every app store; a Swahili speaker does not have one that is everywhere.',
+    layers: {
+      app: 'A Flutter app for reading, and a Next.js admin panel where definitions are reviewed before anyone sees them. The app only reads; it never changes the data.',
+      link: 'FastAPI in front of a single PostgreSQL database, with the public and admin APIs kept apart. Visibility is decided on the server, so a draft cannot reach the app by accident.',
+    },
+    note: 'About 3,800 headwords came in from Wiktionary. Around 500 Swahili definitions were drafted by a model offline, and none of them is public until a person approves it.',
+    stack: ['Flutter', 'FastAPI', 'PostgreSQL', 'SQLAlchemy', 'Next.js', 'wiktextract'],
   },
   {
-    headword: 'Longtail',
-    classifier: 'n., simulation, in progress',
-    senses: [
-      'A boat simulator built around one mechanic: on a Thai longtail, thrust and steering are the same input. Aiming the engine is how you turn, so you cannot turn without accelerating.',
-      'Three prototypes so far — 2D top-down to find the feel, Three.js in 3D to see it, then a multi-engine variant to break it.',
-    ],
-    stack: ['Three.js', 'TypeScript'],
-  },
-  {
-    headword: 'Reddit fine-tuning',
-    classifier: 'n., applied ML',
-    senses: [
-      'QLoRA fine-tuning of open-weight models on conversational Reddit corpora.',
-      'r/changemyview turned out to be the useful subset: the delta system labels which arguments actually moved someone, which is a quality signal most scraped dialogue does not carry.',
-    ],
-    stack: ['Python', 'PyTorch', 'QLoRA'],
+    id: 'verisa',
+    title: 'Mazda Verisa parts',
+    summary:
+      'Replacement parts for a Mazda Verisa where buying the original is not worth it or not possible.',
+    layers: {
+      body: 'Coolant reservoir cap, washer tank cap and the right-hand door sail garnish, modelled in Fusion 360 for printing. The garnish starts from the surviving left-hand part, measured and mirrored.',
+    },
+    stack: ['Fusion 360', 'Bambu Lab A1'],
   },
 ];
 
-/* Off-screen — the physical half. One entry, not three: the previous
-   Rework station / Water pistol / Soil survey rig split the same room into
-   fragments a sense long each, which read as leftovers rather than a practice. */
-const offscreen = [
+/* Which projects touch each layer, for the links on the hero stack. */
+const byLayer = Object.fromEntries(
+  layers.map((l) => [l.key, projects.filter((p) => p.layers[l.key])]),
+);
+
+/* Work that does not sit on the stack. */
+const elsewhere = [
   {
-    headword: 'Workshop',
-    classifier: 'n., off-screen',
-    senses: [
-      'A Bambu Lab A1, a soldering rework station, a bench of tools and a desk given over to Fusion 360. Three years of printing is long enough to have learned what the machine will forgive and what it will not.',
-      'Robot builds, ongoing. The interesting problem is never a single component — several microcontrollers, a mechanism whose kinematics have to be right, and a printed body all have to be made to agree with one another before any of it is one object rather than a pile of parts.',
-    ],
-    stack: ['Fusion 360', 'Bambu Lab A1', 'Microcontrollers', 'Rework and soldering'],
+    title: 'Longtail',
+    status: 'in progress',
+    text: 'A boat simulator built on one mechanic: on a Thai longtail, thrust and steering are the same input, so you cannot turn without accelerating. Three prototypes so far, in 2D, in Three.js and with several engines.',
+  },
+  {
+    title: 'Reddit fine-tuning',
+    text: 'QLoRA fine-tuning of open-weight models on Reddit conversations. r/changemyview is the useful part, because its delta system marks which arguments actually changed someone\'s mind.',
+  },
+];
+
+const roles = [
+  {
+    org: 'Tappi',
+    href: 'https://tappi.app',
+    when: '2022 to now',
+    text: 'Junior to Senior Mobile Engineer in three years, Java first and then Kotlin. Four Android apps on the Play Store along the way (Tappi, MTN Thryve, MTN GoDigital, PBP Agent), Tappi Link and internal tools in Flutter, and the Firebase CI/CD that ships them. Now the senior reference for architecture reviews.',
+  },
+  {
+    org: 'GT Bank Kenya',
+    when: '2022',
+    text: 'Banking systems with a team in Nigeria, including paperless automated account opening. Led the regional money transfer service across GTBank\'s African subsidiaries.',
+  },
+  {
+    org: 'Enigma Consultancy',
+    when: '2021',
+    text: 'Led a custom CRM in Java for partner businesses; customer interaction went up fivefold. Deployed and maintained on thirty-odd handheld devices in the field.',
   },
 ];
 ---
 
 <Base
-  title="Keith Baranga — Senior Android Engineer"
-  description="Senior Android engineer in Nairobi. Kotlin, fintech and payments, local-first architecture for unreliable networks."
+  title="Keith Baranga — Android engineer, down to the board"
+  description="Senior Android engineer in Nairobi who also builds the hardware his apps talk to: firmware, custom PCBs and 3D-printed parts."
 >
-  <main class="shell">
-    <header class="masthead">
-      <h1 class="masthead__headword">Ba<span class="syll">·</span>ran<span class="syll">·</span>ga</h1>
-
-      <p class="masthead__line">
-        <span class="masthead__pron">/bɑːˈrɑːŋɡɑ/</span>
-        &nbsp;
-        <span class="masthead__class">Keith, n.</span>
-        &nbsp; Nairobi, Kenya
+  <header class="hero">
+    <div class="hero__intro">
+      <h1 class="hero__name">Keith Baranga</h1>
+      <p class="hero__lede">I build Android apps, and the hardware they talk to.</p>
+      <p class="hero__text">
+        Senior Mobile Engineer at <a href="https://tappi.app" rel="noopener">Tappi</a> in
+        Nairobi, mostly on software people use to move money. Off the clock, the rest of
+        the stack: the firmware, the board and the printed parts that hold it together.
+        Hardware goes out under Commerin, my engineering brand.
       </p>
+      <p class="hero__text hero__key">
+        Every build below is drawn as a stack of these five layers, filled in where I did the work.
+      </p>
+    </div>
 
-      <ol class="masthead__senses">
-        <li>
-          <span class="sense-no">1</span>Senior Mobile Engineer at
-          <a href="https://tappi.app" rel="noopener">Tappi</a>. Android and Kotlin, five
-          years, most of it on software people use to move money.
+    <ol class="stack" aria-label="The layers I work across, from the screen down">
+      {layers.map((l, i) => (
+        <li class="stack__layer" style={`--i:${i}`}>
+          <Plate kind={l.key} />
+          <div class="stack__text">
+            <h2 class="stack__name">{l.name}</h2>
+            <p class="stack__line">{layerLines[l.key]}</p>
+            <p class="stack__refs">
+              {byLayer[l.key].map((p, j) => (
+                <>{j > 0 && ', '}<a href={`#${p.id}`}>{p.title}</a></>
+              ))}
+            </p>
+          </div>
         </li>
-        <li>
-          <span class="sense-no">2</span>Builds software for the condition most software
-          assumes away: the network is gone, the transaction still has to settle, and the
-          server will disagree with you in four hours.
-        </li>
-        <li>
-          <span class="sense-no">3</span>Works a layer below where most people stop — the
-          sensor, the schema, the board itself. Electronics by background, which is why the
-          answer is usually to open the thing up.
-        </li>
-      </ol>
-    </header>
+      ))}
+    </ol>
+  </header>
 
-    <section class="section" id="work">
-      <h2 class="section__mark">Work</h2>
-      {work.map((w) => <Entry {...w} />)}
+  <main class="shell">
+    <section class="section" id="work" aria-labelledby="work-h">
+      <h2 class="section__title" id="work-h">Builds</h2>
+      {projects.map((p) => (
+        <Project {...p}>
+          {p.drawing === 'gauge' && <GaugeDrawing />}
+          {p.drawing === 'robot' && <RobotDrawing />}
+        </Project>
+      ))}
     </section>
 
-    <section class="section" id="history">
-      <h2 class="section__mark">Where</h2>
-      <Entry
-        headword="Tappi"
-        classifier="v., 2022–"
-        href="https://tappi.app"
-        senses={[
-          'Junior to Senior Mobile Engineer in three years, Java first and then Kotlin. Digital tools for small businesses across Africa, which means designing for the network conditions those businesses actually have.',
-          'Four Android applications on the Play Store along the way — Tappi, MTN Thryve, MTN GoDigital and PBP Agent — plus Tappi Link, internal tooling in Flutter and Dart that runs on Android and iOS alike, and the Firebase CI/CD that ships all of it.',
-          'Now a senior technical reference for architecture reviews and long-term maintainability decisions.',
-        ]}
-      />
-      <Entry
-        headword="GT Bank Kenya"
-        classifier="v., 2022"
-        senses={[
-          'Banking systems with a team in Nigeria, including a paperless automated account-creation process that replaced paper onboarding.',
-          'Led the regional money transfer service spanning GTBank\'s African subsidiaries. Cross-border transfers are where the discipline of having money on the other end of the request gets taught properly.',
-        ]}
-      />
-      <Entry
-        headword="Enigma Consultancy"
-        classifier="v., 2021"
-        senses={[
-          'Led a custom CRM in Java for partnered businesses; customer interaction went up fivefold.',
-          'Deployed and maintained across thirty-odd handheld devices in the field, with Firestore behind the feedback collection and the error handling that field conditions demand.',
-        ]}
-      />
+    <section class="section" aria-labelledby="else-h">
+      <h2 class="section__title" id="else-h">Off the stack</h2>
+      <div class="plain">
+        {elsewhere.map((e) => (
+          <div class="plain__item">
+            <h3 class="plain__title">
+              {e.title}{e.status && <span class="project__status">{e.status}</span>}
+            </h3>
+            <p>{e.text}</p>
+          </div>
+        ))}
+      </div>
     </section>
 
-    <section class="section" id="offscreen">
-      <h2 class="section__mark">Off-screen</h2>
-      {offscreen.map((o) => <Entry {...o} />)}
+    <section class="section" id="history" aria-labelledby="hist-h">
+      <h2 class="section__title" id="hist-h">Experience</h2>
+      <div class="plain">
+        {roles.map((r) => (
+          <div class="plain__item role">
+            <h3 class="plain__title">
+              {r.href ? <a href={r.href} rel="noopener">{r.org}</a> : r.org}
+            </h3>
+            <p class="role__when">{r.when}</p>
+            <p>{r.text}</p>
+          </div>
+        ))}
+      </div>
     </section>
 
     <footer class="colophon">
-      <ul class="colophon__list">
+      <ul class="colophon__links">
+        <li><a href="mailto:keithbaranga40@gmail.com">keithbaranga40@gmail.com</a></li>
         <li><a href="https://github.com/Baranga69" rel="noopener">GitHub</a></li>
         <li><a href="https://www.linkedin.com/in/keith-baranga-944181154/" rel="noopener">LinkedIn</a></li>
-        <li><a href="mailto:keithbaranga40@gmail.com">Email</a></li>
         <li><a href="https://twitter.com/BarangaKeith" rel="noopener">Twitter</a></li>
       </ul>
-      <p class="colophon__note">
-        Applied Computer Technology at USIU-Africa, concentrated in distributed systems,
-        minored in Japanese. Speaks English, Swahili and Japanese — the second of those
-        is why Kamusi is a dictionary I can actually argue with.
+      <p>
+        Applied Computer Technology at USIU-Africa: distributed systems, a minor in Japanese,
+        and a course in embedded real-time systems that turned out to matter. Speaks English,
+        Swahili and Japanese.
       </p>
-      <p class="colophon__note">
-        Set in Newsreader and Archivo. Built with Astro, no client-side JavaScript.
-        Structured as a dictionary because I am in the middle of building one — and
-        because a decade of fantasy novels leaves you with a fondness for the appendix
-        at the back.
+      <p class="colophon__small">
+        Set in Archivo, with width doing the work weight usually does. Built with Astro;
+        no client-side JavaScript, because a page about offline-first software should load on a bad network.
       </p>
     </footer>
   </main>

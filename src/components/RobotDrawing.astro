@@ -1,0 +1,35 @@
+---
+/* Side elevation of the tracked robot: track, two-board stack on standoffs,
+   camera up front, two-joint arm with claw. Stands in until there are photos. */
+---
+
+<figure class="drawing">
+  <svg viewBox="56 30 444 182" role="img" aria-labelledby="robot-cap">
+    <g class="ink">
+      <!-- track -->
+      <rect x="70" y="150" width="300" height="52" rx="26" />
+      <circle cx="96" cy="176" r="18" /><circle cx="344" cy="176" r="18" />
+      {[150, 200, 250, 300].map((x) => <circle cx={x} cy="182" r="9" class="faint" />)}
+      {Array.from({ length: 18 }, (_, i) => <path class="faint" d={`M${92 + i * 15} 150 V156`} />)}
+      <!-- chassis -->
+      <rect x="88" y="128" width="264" height="22" rx="3" />
+      <!-- two-board stack on standoffs -->
+      <path d="M112 128 V112 M180 128 V112 M112 104 V88 M180 104 V88" />
+      <rect x="100" y="104" width="94" height="8" rx="1" />
+      <rect x="100" y="80" width="94" height="8" rx="1" />
+      <rect x="116" y="96" width="22" height="8" class="faint" />
+      <rect x="150" y="72" width="30" height="8" class="faint" />
+      <!-- camera -->
+      <rect x="318" y="100" width="34" height="28" rx="3" />
+      <circle cx="352" cy="114" r="8" class="accent" />
+      <!-- arm: base servo, upper arm, forearm, claw -->
+      <rect x="226" y="110" width="30" height="18" rx="2" />
+      <circle cx="241" cy="104" r="8" />
+      <path class="accent" d="M241 104 L330 48 L436 74" />
+      <circle cx="330" cy="48" r="7" />
+      <circle cx="436" cy="74" r="6" />
+      <path d="M436 74 L470 64 L482 74 M436 74 L470 88 L482 80" />
+    </g>
+  </svg>
+  <figcaption id="robot-cap">Side elevation: track, two-board stack, camera and arm. Photos to follow.</figcaption>
+</figure>

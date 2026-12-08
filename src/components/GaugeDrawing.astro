@@ -1,0 +1,38 @@
+---
+/* Line drawing standing in for photos until there are some: phone, display
+   and daughterboard, left to right, the way the data travels back. */
+---
+
+<figure class="drawing">
+  <svg viewBox="0 0 640 220" role="img" aria-labelledby="gauge-cap">
+    <g class="ink">
+      <!-- phone -->
+      <rect x="24" y="38" width="88" height="160" rx="14" />
+      <rect x="32" y="54" width="72" height="124" rx="4" class="faint" />
+      <path d="M56 46 H80" />
+      <!-- link, deliberately unlabelled -->
+      <path class="dash" d="M124 118 H214" />
+      <!-- round display -->
+      <circle cx="320" cy="118" r="94" />
+      <circle cx="320" cy="118" r="80" class="faint" />
+      <path class="accent" d="M262 166 A76 76 0 1 1 378 166" />
+      {Array.from({ length: 11 }, (_, i) => {
+        const a = (-216 + i * 25.2) * Math.PI / 180;
+        const r1 = 70, r2 = i % 5 === 0 ? 58 : 63;
+        return <path d={`M${320 + r1 * Math.cos(a)} ${118 + r1 * Math.sin(a)} L${320 + r2 * Math.cos(a)} ${118 + r2 * Math.sin(a)}`} />;
+      })}
+      <path class="accent needle" d="M320 118 L281 79" />
+      <circle cx="320" cy="118" r="5" />
+      <!-- harness to the board -->
+      <path d="M414 118 C436 118 440 100 462 100" />
+      <!-- daughterboard -->
+      <rect x="462" y="58" width="152" height="104" rx="6" />
+      {Array.from({ length: 8 }, (_, i) => <circle cx={478 + i * 17} cy="72" r="3" />)}
+      <rect x="498" y="94" width="40" height="40" rx="2" class="faint" />
+      <rect x="560" y="98" width="38" height="22" rx="2" />
+      <path d="M538 114 H560 M518 134 V150 H584 V120" class="faint" />
+      <circle cx="474" cy="150" r="4" /><circle cx="602" cy="150" r="4" />
+    </g>
+  </svg>
+  <figcaption id="gauge-cap">The phone, the display and the daughterboard. Photos to follow.</figcaption>
+</figure>
