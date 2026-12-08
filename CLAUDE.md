@@ -166,8 +166,8 @@ real physical order, which is what licenses drawing them as a stack.
   is always being extended. Adaptive categories: file a payment and new ones
   from that business follow, optionally its history too. Crowd-sourced
   categories: one vote per user per business on the server; consensus becomes
-  the auto-categorisation default for new users. (The site says only the vote
-  — business + category — crosses over; confirm with Keith if challenged.)
+  the auto-categorisation default for new users. The server receives only the business name and the
+  category (Keith confirmed, 2026-12-08).
   Budgets: auto-built from categories pre-seeded with common Kenyan brands,
   then refined by the user. Timeline calendar back as far as payments go
   (his own: eight years, to his first M-Pesa payment at university), with
@@ -175,7 +175,8 @@ real physical order, which is what licenses drawing them as a stack.
   tools are the same queries the screens use, answered with the app's own
   widgets and cards. **Result he is proud of:** app halved 40 MB → 20 MB, and
   onboarding under 15 s from SMS permission to first ingested, auto-categorised
-  payments. Do not describe the app as "for small businesses".
+  payments. Audience (Keith, 2026-12-08): private consumers managing their own money,
+  and small businesses that need money management on the go — say both.
 - MTN Thryve, MTN GoDigital, PBP Agent (and by implication Tappi Link) are
   deprecated; the site says "all but Tappi since retired".
 - **Scale: ~10,000 installs, ~2,000 DAU** (Keith confirmed 2026-09-14; the CV of
