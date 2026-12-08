@@ -11,16 +11,16 @@
 }
 
 :root {
-  /* Drawing-office palette: cool paper, graphite ink, one cobalt markup colour.
-     Cobalt only ever means "this is where the work is" (filled plates, needle,
+  /* Cool paper, graphite ink, and one accent: the purple of the carrier
+     board's solder mask (Keith's pick, 2026-12-08). The accent only ever means "this is where the work is" (filled plates, needle,
      arm) or "this goes somewhere" (links). */
   --paper: #ECEEEA;
   --plate: #F8F9F6;
   --ink: #1C2226;
   --graphite: #4E575C;
   --rule: #BCC2BE;
-  --accent: #2443B8;
-  --accent-tint: #D9DFF4;
+  --accent: #5B2A86;
+  --accent-tint: #E6DDF0;
 
   --sans: 'Archivo', system-ui, sans-serif;
 
@@ -414,7 +414,7 @@ a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
   white-space: nowrap;
   cursor: pointer;
 }
-.pcb__open:hover { background: #1B3594; }
+.pcb__open:hover { background: #47206A; }
 .pcb__open:disabled { cursor: progress; opacity: 0.85; }
 .pcb__drawings { margin-top: 0.75rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; align-items: start; }
 .pcb__drawings > img { display: block; width: 100%; height: auto; aspect-ratio: 1882 / 1628; object-fit: cover; border-radius: 3px; background: #262A34; }
