@@ -68,6 +68,17 @@ real physical order, which is what licenses drawing them as a stack.
   targeting wasm32-wasi: `pip install ziglang`; emsdk downloads are blocked in
   the build sandbox). Engine data is the simulator's — say so, as the caption
   does.
+- **Gauge pod blueprint (Keith, 2026-12-09)** (`PodBlueprint.astro`, in the
+  gauge build after the screens): his pod v16 (ring, can, cover) as an exploded
+  half section on a blueprint sheet (`--bp-*` tokens). Generated, never edit by
+  hand: `scripts/pod-blueprint/make.py --stl-dir <dir with ring.stl, can.stl,
+  cover.stl>` (z-buffer hidden-line removal, needs shapely + rtree) writes
+  `parts.json`; `emit.py` lays out the parts, fasteners, balloons and
+  dimensions and writes the component. On first view a scan line prints the
+  sheet, then it comes apart once by itself; "Take it apart" / "Put it back
+  together" toggles `.is-apart` (staggered transform transitions in
+  global.css). Layer order (shells' back halves, then boards and fasteners,
+  then shells' front quarters) keeps occlusion right while parts slide.
 - **Tappi diagrams, three in a row (2026-12-08):** `TappiIngest.astro` (SMS →
   regex engine → categorised into SQLite → budgets, timeline, chat; the
   under-15 s onboarding span), `TappiCategories.astro` (filing a payment makes
@@ -248,6 +259,15 @@ real physical order, which is what licenses drawing them as a stack.
   confirmed (2026-12-08) R4 is the 0 Ω termination link and the optocoupler
   input is the **dash dimmer**. The still is his photo of the assembled v1
   board in its PCBWay panel (`src/assets/pcb/photo.jpg`).
+  **Pod v16 (Keith's CAD, 2026-12-09):** ring Ø59 with an internal thread
+  that screws onto the can's front thread and retains the screen; can Ø51.8
+  (fits a 52 mm pod), 49 mm bore, three bosses at the back on a 21.5 mm radius
+  with Ø4.0 holes 6.5 mm deep for M3 heat-set inserts; cover bolted on with
+  three M3 bolts (Ø6.2 counterbore, Ø3.4 clearance, floor 4.1 mm from the
+  mating face). Assembled depth 42.5 mm. **Assumed, not confirmed:** insert
+  length 5.7 mm and bolts M3 x 10 socket head (the drawing shows those; the
+  page text says only "M3"). Where the boards sit inside the can is
+  approximate, and the caption says so.
   **Version 2 in the works (Keith, 2026-12-08):** K-line and OBD-II (the most
   widespread target) alongside CAN, 24 V truck support, six analog inputs,
   likely six layers.
