@@ -1,0 +1,28 @@
+---
+/* Keith's clip of the gauge on the bench (Dec 2026): the display in its
+   printed pod, cycling through screens. No JavaScript: preload="none" means
+   the 2.4 MB video downloads only when play is pressed; until then the
+   poster (a frame from the clip) is all that loads. Sound removed: it was
+   room noise. */
+import { getImage } from 'astro:assets';
+import poster from '../assets/gauge/bench-poster.jpg';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const still = await getImage({ src: poster, width: 640, format: 'webp', quality: 75 });
+---
+
+<figure class="bench">
+  <video
+    class="bench__video"
+    src={`${base}gauge/bench.mp4`}
+    poster={still.src}
+    width="606"
+    height="720"
+    controls
+    muted
+    playsinline
+    preload="none"
+    aria-label="The gauge in its printed pod, held on the bench, showing the clock, gear and rpm, warm-up and engine-warm screens"
+  ></video>
+  <figcaption>The real thing, on the bench: version 16 of the pod, powered from the bench supply. The engine figures are simulated until the CAN link to the ECU is connected.</figcaption>
+</figure>
