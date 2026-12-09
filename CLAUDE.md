@@ -83,6 +83,18 @@ real physical order, which is what licenses drawing them as a stack.
   they clear (script in the component, timed to the CSS delays); fasteners in
   the cut-away half show only while apart. On first view a scan line prints
   the sheet, then it comes apart once by itself.
+- **Pod blueprint hotspots (Keith, 2026-12-09):** the screen and the carrier
+  board glow on hover/focus (`.bp-target`, keyboard reachable). The screen
+  opens a card with Keith's reasons for the display. The carrier zooms the
+  sheet into a **board close-up** that builds itself: bare board, his real
+  top copper (from the Gerbers) and silkscreen, then the parts from his STEP
+  drop on in circuit order (power in, 5 V buck, CAN, dash dimmer, connectors)
+  while the matching step lights up in the list below. Generated:
+  `scripts/carrier-assembly/step2meshes.py` (needs `cadquery-ocp`) turns the
+  STEP into meshes, `scripts/carrier-assembly/make.py --step-npz ... --gerbers
+  <dir with copper_top.gbr, silkscreen_top.gbr>` writes `board.json`, and the
+  pod's `emit.py` folds it in. L1 and R2 have no 3D model in the STEP; they
+  are drawn as boxes of their real size.
 - **Tappi diagrams, three in a row (2026-12-08):** `TappiIngest.astro` (SMS →
   regex engine → categorised into SQLite → budgets, timeline, chat; the
   under-15 s onboarding span), `TappiCategories.astro` (filing a payment makes
@@ -272,6 +284,12 @@ real physical order, which is what licenses drawing them as a stack.
   length 5.7 mm and bolts M3 x 10 socket head (the drawing shows those; the
   page text says only "M3"). Where the boards sit inside the can is
   approximate, and the caption says so.
+  **Why this display (Keith, 2026-12-09):** AMOLED for true blacks at night;
+  about 48 mm across, the best fit for a 52 mm pod; QSPI interface; Wi-Fi and
+  BLE on the ESP32-S3. **Open question:** the Gerber job file (Fusion,
+  2026-10-18) and the STEP both show **2 copper layers**, while Keith said
+  4-layer and the site says so. Asked him on 2026-12-09; do not change it
+  until he answers.
   **Version 2 in the works (Keith, 2026-12-08):** K-line and OBD-II (the most
   widespread target) alongside CAN, 24 V truck support, six analog inputs,
   likely six layers.

@@ -31,6 +31,8 @@
   --bp-line: #E8ECF7;
   --bp-faint: #98A3CB;
   --bp-grid: rgb(232 236 247 / 0.07);
+  --bp-hot: #CDB4F5;
+  --bp-copper: #A993D8;
 
   --sans: 'Archivo', system-ui, sans-serif;
 
@@ -68,6 +70,8 @@
     --bp-ground: #18204A;
     --bp-line: #DDE2F2;
     --bp-faint: #8792BC;
+    --bp-hot: #C3A8EF;
+    --bp-copper: #9580C6;
   }
 }
 
@@ -469,7 +473,73 @@ a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
 .bp-balloon { fill: var(--bp-ground); stroke: var(--bp-line); stroke-width: 0.22; }
 .bp-num { font-size: 3.4px; font-weight: 650; font-stretch: 100%; fill: var(--bp-line); }
 
-.pod__bar { margin: 0.75rem 0 0; }
+.pod__bar { margin: 0.75rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+.pod__hint { margin: 0; font-size: var(--fs-sm); font-stretch: var(--narrow); color: var(--graphite); }
+.pod__back, .pod__again {
+  font: inherit; font-stretch: var(--semi); font-weight: 600; padding: 0.55rem 1.1rem;
+  border-radius: 999px; cursor: pointer;
+}
+.pod__back { border: 0; color: var(--plate); background: var(--accent); }
+.pod__back:hover { background: var(--button-hover); }
+.pod__again { border: 1.5px solid var(--accent); color: var(--accent); background: transparent; }
+.pod__back:focus-visible, .pod__again:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Hotspots: the screen and the carrier board glow when pointed at. */
+.bp-target { cursor: pointer; outline: none; transition: filter 0.2s; }
+.bp-target:hover, .bp-target:focus-visible { filter: drop-shadow(0 0 1.2px var(--bp-hot)); }
+.bp-target:hover .bp-line, .bp-target:focus-visible .bp-line { stroke: var(--bp-hot); }
+
+/* The screen's card. */
+.pod__card {
+  position: absolute; z-index: 2; width: min(19rem, calc(100% - 1rem));
+  padding: 0.9rem 1rem 1rem; border-radius: 6px;
+  background: var(--plate); color: var(--ink); box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+  font-size: var(--fs-sm);
+}
+.pod__card h4 { font-size: 1rem; font-stretch: var(--semi); font-weight: 650; margin: 0 0 0.35rem; }
+.pod__card p { margin: 0 0 0.5rem; }
+.pod__card-why { font-weight: 600; margin-bottom: 0.2rem !important; }
+.pod__card ul { margin: 0 0 0.75rem; padding-left: 1.1rem; display: grid; gap: 0.15rem; }
+.pod__card-close {
+  font: inherit; font-weight: 600; padding: 0.3rem 0.8rem; border-radius: 999px;
+  border: 1.5px solid var(--accent); color: var(--accent); background: transparent; cursor: pointer;
+}
+.pod__card-close:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* On a phone the drawing is shorter than the card: open it just below the sheet. */
+@media (max-width: 34rem) {
+  .pod__sheet:has(.pod__card:not([hidden])) { overflow: visible; }
+  .pod__card { left: 0; right: 0; top: calc(100% + 0.5rem); width: auto; }
+}
+
+/* The carrier board close-up. */
+.pod__svg { transition: transform 0.7s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.45s; }
+.pod.is-board .pod__svg { transform: scale(3.2); opacity: 0; pointer-events: none; }
+.pod__board {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  padding: clamp(0.5rem, 2vw, 1.5rem); box-sizing: border-box;
+  opacity: 0; transform: scale(0.55); pointer-events: none; overflow: visible;
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.45s 0.2s;
+}
+.pod.is-board .pod__board { opacity: 1; transform: none; pointer-events: auto; }
+.cb-copper { fill: none; stroke: var(--bp-copper); stroke-width: 0.07; stroke-linejoin: round; }
+.cb-silk { fill: none; stroke: var(--bp-faint); stroke-width: 0.05; }
+.pod__board .bp-line { stroke-width: 0.11; }
+.cb-part {
+  transform: translate(var(--lx), var(--ly)); opacity: 0;
+  transition: transform 0.55s cubic-bezier(0.3, 1.35, 0.55, 1) var(--d), opacity 0.2s var(--d);
+}
+.cb-part.is-placed { transform: none; opacity: 1; }
+.cb-part.is-hot .bp-line { stroke: var(--bp-hot); }
+.pod__board.is-printed .cb-bare { animation: cb-bare 1.1s ease-out both; }
+.pod__board.is-printed .cb-copper, .pod__board.is-printed .cb-silk { animation: cb-bare 0.8s ease-out 0.7s both; }
+@keyframes cb-bare { from { opacity: 0; } to { opacity: 1; } }
+.pod__steps { margin: 0.9rem 0 0; padding-left: 1.4rem; display: grid; gap: 0.3rem; font-size: var(--fs-sm); color: var(--graphite); max-width: var(--measure); }
+.pod__steps b { color: var(--ink); font-weight: 600; }
+.pod__steps li { transition: color 0.3s; }
+.pod__steps li.is-now, .pod__steps li.is-now b { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .pod__svg, .pod__board, .cb-part { transition: none !important; }
+}
 .pod__toggle {
   font: inherit;
   font-stretch: var(--semi);

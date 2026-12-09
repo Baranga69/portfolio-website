@@ -41,6 +41,7 @@ ORDER_TOGETHER = ['bolt_far', 'bolt_near', 'cover', 'insert_far', 'insert_near',
 ORDER_APART = ['bolt_far', 'bolt_plane', 'bolt_near', 'cover', 'insert_far', 'insert_plane', 'insert_near',
                'can', 'carrier', 'display', 'ring']
 BOUGHT = ('display', 'bolt', 'insert')
+TARGETS = {'display': 'The display: why this one', 'carrier': 'The carrier board: see it assembled'}
 HATCH = {'ring': 'h1', 'can': 'h2', 'cover': 'h1'}
 
 groups = []
@@ -52,7 +53,11 @@ for n in ORDER_TOGETHER:
     body = f'<path class="bp-fill {line_cls}" d="{p["fill"]}"/><path class="{line_cls}" d="{p["lines"]}"/>'
     if p['section']:
         body += f'<path class="bp-cut" fill="url(#bp-{HATCH[n]})" d="{p["section"]}"/>'
-    groups.append(f'<g class="{cls}" data-part="{n}" style="--tx:{f(tx)}px;--ty:{f(ty)}px">{body}</g>')
+    target = TARGETS.get(n)
+    extra = (f' tabindex="0" role="button" aria-label="{target}"' if target else '')
+    if target:
+        cls += ' bp-target'
+    groups.append(f'<g class="{cls}" data-part="{n}" style="--tx:{f(tx)}px;--ty:{f(ty)}px"{extra}>{body}</g>')
 
 # Extents, assembled and apart.
 xs, ys = [], []
@@ -114,6 +119,27 @@ svg = (f'<svg class="pod__svg" viewBox="{f(X0)} {f(Y0)} {f(X1 - X0)} {f(Y1 - Y0)
        'the cover, and three M3 bolts that hold the cover on.</desc>'
        + defs + f'<g class="bp-parts">{"".join(groups)}</g>' + centre + balloons + '</svg>')
 
+B = json.loads((ROOT / 'scripts/carrier-assembly/board.json').read_text())
+bx0, by0, bx1, by1 = B['bounds']
+LIFT = 16  # mm each component drops from
+lx, ly = B['lift'][0] * LIFT, B['lift'][1] * LIFT
+step_of = {r: i for i, st in enumerate(B['steps']) for r in st['refs']}
+nth = {r: j for st in B['steps'] for j, r in enumerate(st['refs'])}
+comps = []
+for k in B['order']:
+    p = B['parts'][k]
+    if k not in step_of:
+        continue
+    comps.append(f'<g class="cb-part" data-ref="{k}" data-step="{step_of[k]}" style="--lx:{f(lx)}px;--ly:{f(ly)}px;--d:{nth[k] * 0.12:.2f}s">'
+                 f'<path class="bp-fill bp-line" d="{p["fill"]}"/><path class="bp-line" d="{p["lines"]}"/></g>')
+board_svg = (f'<svg class="pod__board" viewBox="{f(bx0 - 2)} {f(by0 - 2)} {f(bx1 - bx0 + 4)} {f(by1 - by0 + 4)}" '
+             'role="img" aria-labelledby="cb-title">'
+             '<title id="cb-title">The carrier board, assembled part by part</title>'
+             f'<g class="cb-bare"><path class="bp-fill" d="{B["board"]["fill"]}"/><path class="bp-line" d="{B["board"]["lines"]}"/>'
+             f'<path class="cb-copper" d="{B["copper"]}"/><path class="cb-silk" d="{B["silk"]}"/></g>'
+             + ''.join(comps) + '</svg>')
+steps_li = ''.join(f'<li data-step="{i}"><b>{st["title"]}</b>: {st["text"]}</li>' for i, st in enumerate(B['steps']))
+
 parts_list = [
     ('Ring', 'the bezel. It screws onto the can\'s thread and holds the screen in.'),
     ('Display', 'Waveshare\'s ESP32-S3 board with the 1.75-inch AMOLED. Bought.'),
@@ -138,9 +164,28 @@ astro = f'''---
 <figure class="pod">
   <div class="pod__sheet">
     {svg}
+    {board_svg}
     <span class="pod__scan" aria-hidden="true"></span>
+    <div class="pod__card" id="pod-card" role="dialog" aria-labelledby="pod-card-h" hidden>
+      <h4 id="pod-card-h">The display</h4>
+      <p class="pod__card-what">Waveshare's ESP32-S3 board with a 1.75-inch round AMOLED, 466 × 466, driven by a CO5300.</p>
+      <p class="pod__card-why">Why I chose it:</p>
+      <ul>
+        <li>AMOLED, for true blacks at night.</li>
+        <li>About 48 mm across, the size that works best in a 52 mm gauge pod.</li>
+        <li>A QSPI interface to the panel.</li>
+        <li>Wi-Fi and Bluetooth LE on the ESP32-S3 itself.</li>
+      </ul>
+      <button class="pod__card-close" type="button">Close</button>
+    </div>
   </div>
-  <p class="pod__bar"><button class="pod__toggle" type="button" aria-pressed="false" hidden>Take it apart</button></p>
+  <div class="pod__bar">
+    <button class="pod__toggle" type="button" aria-pressed="false" hidden>Take it apart</button>
+    <button class="pod__back" type="button" hidden>Back to the pod</button>
+    <button class="pod__again" type="button" hidden>Assemble it again</button>
+    <p class="pod__hint" hidden>Select the screen or the carrier board for a closer look.</p>
+  </div>
+  <ol class="pod__steps" hidden>{steps_li}</ol>
   <figcaption>
     <ol class="pod__parts">{li}</ol>
     <p>Drawn from the version 16 CAD files: an isometric half section with the near half cut away, fasteners and
@@ -185,6 +230,103 @@ astro = f'''---
     }};
     let touched = false;
     btn.addEventListener('click', () => {{ touched = true; set(!fig.classList.contains('is-apart')); }});
+
+    // The screen: a card beside it.
+    const sheet = fig.querySelector<HTMLElement>('.pod__sheet')!;
+    const card = fig.querySelector<HTMLElement>('.pod__card')!;
+    const hint = fig.querySelector<HTMLElement>('.pod__hint')!;
+    hint.hidden = false;
+    const display = byName.get('display') as SVGGElement;
+    const carrier = byName.get('carrier') as SVGGElement;
+    const closeCard = (focusBack = true) => {{
+      if (card.hidden) return;
+      card.hidden = true;
+      if (focusBack) display.focus();
+    }};
+    const openCard = () => {{
+      touched = true;
+      const s = sheet.getBoundingClientRect();
+      const r = display.getBoundingClientRect();
+      card.hidden = false;
+      const wide = s.width > 560;
+      if (wide) {{
+        const right = r.right - s.left + 12;
+        const left = right + card.offsetWidth > s.width ? Math.max(8, r.left - s.left - card.offsetWidth - 12) : right;
+        card.style.left = `${{left}}px`;
+        card.style.top = `${{Math.max(8, Math.min(r.top - s.top, s.height - card.offsetHeight - 8))}}px`;
+      }} else {{
+        card.style.left = '';
+        card.style.top = '';
+      }}
+      card.querySelector<HTMLButtonElement>('.pod__card-close')!.focus();
+    }};
+    const activate = (el: Element, fn: () => void) => {{
+      el.addEventListener('click', (e) => {{ e.stopPropagation(); fn(); }});
+      el.addEventListener('keydown', (e) => {{
+        const k = (e as KeyboardEvent).key;
+        if (k === 'Enter' || k === ' ') {{ e.preventDefault(); fn(); }}
+      }});
+    }};
+    activate(display, openCard);
+    card.querySelector('.pod__card-close')!.addEventListener('click', () => closeCard());
+    card.addEventListener('click', (e) => e.stopPropagation());
+    sheet.addEventListener('click', () => closeCard(false));
+    fig.addEventListener('keydown', (e) => {{ if (e.key === 'Escape') {{ closeCard(); if (fig.classList.contains('is-board')) closeBoard(); }} }});
+
+    // The carrier board: zoom in on it, then build it part by part.
+    const podSvg = fig.querySelector<SVGSVGElement>('.pod__svg')!;
+    const boardSvg = fig.querySelector<SVGSVGElement>('.pod__board')!;
+    const back = fig.querySelector<HTMLButtonElement>('.pod__back')!;
+    const again = fig.querySelector<HTMLButtonElement>('.pod__again')!;
+    const stepsList = fig.querySelector<HTMLOListElement>('.pod__steps')!;
+    const comps = Array.from(boardSvg.querySelectorAll<SVGGElement>('.cb-part'));
+    const nSteps = stepsList.children.length;
+    let boardTimers: number[] = [];
+    const showStep = (i: number) => {{
+      Array.from(stepsList.children).forEach((li, j) => li.classList.toggle('is-now', j === i));
+      comps.forEach((c) => {{
+        const st = Number(c.dataset.step);
+        c.classList.toggle('is-placed', st <= i);
+        c.classList.toggle('is-hot', st === i);
+      }});
+    }};
+    const build = () => {{
+      boardTimers.forEach(clearTimeout);
+      boardTimers = [];
+      if (still) {{ showStep(nSteps - 1); comps.forEach((c) => c.classList.remove('is-hot')); return; }}
+      showStep(-1);
+      boardSvg.classList.remove('is-printed');
+      void boardSvg.getBoundingClientRect();
+      boardSvg.classList.add('is-printed');
+      for (let i = 0; i < nSteps; i++) boardTimers.push(window.setTimeout(() => showStep(i), 1500 + i * 1900));
+      boardTimers.push(window.setTimeout(() => {{
+        comps.forEach((c) => c.classList.remove('is-hot'));
+        Array.from(stepsList.children).forEach((li) => li.classList.remove('is-now'));
+      }}, 1500 + nSteps * 1900));
+    }};
+    const openBoard = () => {{
+      touched = true;
+      closeCard(false);
+      timers.forEach(clearTimeout);
+      const s = sheet.getBoundingClientRect();
+      const r = carrier.getBoundingClientRect();
+      podSvg.style.transformOrigin = `${{r.left + r.width / 2 - s.left}}px ${{r.top + r.height / 2 - s.top}}px`;
+      fig.classList.add('is-board');
+      btn.hidden = true; hint.hidden = true;
+      back.hidden = false; again.hidden = false; stepsList.hidden = false;
+      build();
+      back.focus();
+    }};
+    const closeBoard = () => {{
+      boardTimers.forEach(clearTimeout);
+      fig.classList.remove('is-board');
+      back.hidden = true; again.hidden = true; stepsList.hidden = true;
+      btn.hidden = false; hint.hidden = false;
+      carrier.focus();
+    }};
+    activate(carrier, openBoard);
+    back.addEventListener('click', closeBoard);
+    again.addEventListener('click', build);
     if (!still && 'IntersectionObserver' in window) {{
       fig.classList.add('is-waiting');
       const io = new IntersectionObserver((entries) => {{
