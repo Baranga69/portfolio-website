@@ -1,0 +1,484 @@
+#!/usr/bin/env python3
+"""Generate the gauge pod's exploded isometric blueprint data (parts.json).
+
+A half-section side elevation, drawn the way a drafter would: the pod's axis
+runs left to right (screen on the left, back cover on the right), the upper
+near quarter of every shell is cut away so the upper half is a hatched
+section, and the lower half shows the outside. Fasteners and boards are not
+sectioned, by convention.
+
+Each part is a set of SVG groups (its back layer, and for shells a front
+quarter layer) so the page can slide parts along the axis with a CSS
+transform. Layer order keeps occlusion right in both states, because the view
+is orthographic and parts only ever move along the axis:
+
+    shells' back halves  ->  boards, inserts, bolts  ->  shells' front quarters
+
+Hidden lines are removed with a small z-buffer per layer.
+
+Inputs (not in the repo, they are 25-60 MB each): Keith's pod STLs and the
+carrier/display GLB.
+
+    python3 scripts/pod-blueprint/make.py --stl-dir ~/pod
+"""
+import argparse
+import math
+from pathlib import Path
+
+import cv2
+import fast_simplification
+import numpy as np
+import trimesh
+
+ROOT = Path(__file__).resolve().parents[2]
+GLB = ROOT / 'public/pcb/carrier-assembly.glb'
+OUT = ROOT / 'src/components/PodBlueprint.astro'
+
+PX_PER_MM = 16
+EPS = 0.15          # depth tolerance, mm (edges come from full-res meshes, depth from decimated)
+FEATURE_DEG = 32    # dihedral angle that counts as an edge
+MIN_LINE = 0.8     # drop visible scraps shorter than this, mm
+CARRIER_SHIFT = 9.5
+
+# ---------------------------------------------------------------- geometry
+
+
+def rot_z(deg):
+    return trimesh.transformations.rotation_matrix(math.radians(deg), [0, 0, 1])
+
+
+def tr(z):
+    return trimesh.transformations.translation_matrix([0, 0, z])
+
+
+def to_drawing(m):
+    """Pod frame (z = axis, front +z) -> drawing frame.
+
+    x_d = -z (front at the left), y_d = y (up), depth = x (towards the viewer).
+    We keep the mesh in a frame where X = x_d, Y = y_d, Z = depth so that the
+    camera looks down -Z.
+    """
+    T = np.array([[0, 0, -1, 0], [0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 0, 1]], float)
+    m = m.copy()
+    m.apply_transform(T)
+    return m
+
+
+def decimate(m, target):
+    if len(m.faces) <= target:
+        return m
+    v, f = fast_simplification.simplify(m.vertices.astype(np.float32), m.faces.astype(np.int64),
+                                        target_reduction=1 - target / len(m.faces))
+    return trimesh.Trimesh(v, f, process=True)
+
+
+def slice_keep(m, normal, origin=(0, 0, 0)):
+    """Keep the part of m on the side the normal points to, capped."""
+    return trimesh.intersections.slice_mesh_plane(m, plane_normal=normal, plane_origin=origin, cap=True)
+
+
+# ---------------------------------------------------------------- z-buffer
+
+
+class Frame:
+    def __init__(self, x0, y0, x1, y1):
+        self.x0, self.y0 = x0, y0
+        self.w = int(math.ceil((x1 - x0) * PX_PER_MM)) + 4
+        self.h = int(math.ceil((y1 - y0) * PX_PER_MM)) + 4
+
+    def px(self, x, y):
+        return (x - self.x0) * PX_PER_MM + 2, (self.y0 - y) * PX_PER_MM + self.h - 2 + 0  # y up
+
+    def mm(self, u, v):
+        return (u - 2) / PX_PER_MM + self.x0, self.y0 + (self.h - 2 - v) / PX_PER_MM
+
+
+def zbuffer(meshes, fr):
+    zb = np.full((fr.h, fr.w), -np.inf, np.float32)
+    for m in meshes:
+        V = m.vertices
+        u, v = fr.px(V[:, 0], V[:, 1])
+        uv = np.stack([u, v], 1)
+        z = V[:, 2]
+        for f in m.faces:
+            a, b, c = uv[f]
+            umin = max(int(math.floor(min(a[0], b[0], c[0]))), 0)
+            umax = min(int(math.ceil(max(a[0], b[0], c[0]))), fr.w - 1)
+            vmin = max(int(math.floor(min(a[1], b[1], c[1]))), 0)
+            vmax = min(int(math.ceil(max(a[1], b[1], c[1]))), fr.h - 1)
+            if umax < umin or vmax < vmin:
+                continue
+            det = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+            if abs(det) < 1e-9:
+                continue
+            gu, gv = np.meshgrid(np.arange(umin, umax + 1) + 0.5, np.arange(vmin, vmax + 1) + 0.5)
+            l1 = ((b[1] - c[1]) * (gu - c[0]) + (c[0] - b[0]) * (gv - c[1])) / det
+            l2 = ((c[1] - a[1]) * (gu - c[0]) + (a[0] - c[0]) * (gv - c[1])) / det
+            l3 = 1 - l1 - l2
+            inside = (l1 >= -1e-4) & (l2 >= -1e-4) & (l3 >= -1e-4)
+            if not inside.any():
+                continue
+            zz = l1 * z[f[0]] + l2 * z[f[1]] + l3 * z[f[2]]
+            sub = zb[vmin:vmax + 1, umin:umax + 1]
+            np.maximum(sub, np.where(inside, zz, -np.inf), out=sub)
+    return zb
+
+
+# ---------------------------------------------------------------- edges
+
+
+def crease_tree(full, deg=8):
+    """Midpoints of the full-resolution mesh's creases (fillet facets included)."""
+    from scipy.spatial import cKDTree
+    keep = full.face_adjacency_angles > math.radians(deg)
+    e = full.vertices[full.face_adjacency_edges[keep]]
+    return cKDTree(e.mean(1))
+
+
+def edges_of(m, creases=None):
+    """Feature + silhouette edges as vertex-coordinate pairs.
+
+    With creases (a tree from crease_tree), a feature edge on the decimated
+    mesh only counts if the full-resolution mesh really bends there: that
+    drops the folds decimation leaves on smooth walls."""
+    adj = m.face_adjacency
+    ang = m.face_adjacency_angles
+    n = m.face_normals
+    nz0, nz1 = n[adj[:, 0], 2], n[adj[:, 1], 2]
+    # a real silhouette sits where the surface turns edge-on; a sign flip between
+    # two faces that both face the viewer is decimation noise
+    sil = ((nz0 > 0) != (nz1 > 0)) & (np.maximum(np.abs(nz0), np.abs(nz1)) < 0.5)
+    feat = ang > math.radians(FEATURE_DEG)
+    if creases is not None and feat.any():
+        idx = np.where(feat & ~sil)[0]
+        mid = m.vertices[m.face_adjacency_edges[idx]].mean(1)
+        d, _ = creases.query(mid, distance_upper_bound=0.35)
+        feat[idx[~np.isfinite(d)]] = False
+    keep = sil | feat
+    e = m.face_adjacency_edges[keep]
+    # open boundaries (if any) are edges too
+    eb = m.edges_sorted[trimesh.grouping.group_rows(m.edges_sorted, require_count=1)]
+    if len(eb):
+        e = np.vstack([e, eb])
+    P = m.vertices[e]  # (n, 2, 3)
+    # The cut along the axis is drawn as a centre line, not an edge.
+    on_axis = (np.abs(P[:, :, 1]) < 0.05).all(1)
+    return P[~on_axis]
+
+
+def visible_pieces(segs, zb, fr):
+    zmin3 = cv2.erode(zb, np.ones((3, 3), np.uint8))  # nearest-surface depth, lenient at edges
+    out = []
+    for a, b in segs:
+        L = np.linalg.norm((b - a)[:2])
+        n = max(2, int(L * PX_PER_MM * 2) + 1)
+        t = np.linspace(0, 1, n)
+        p = a[None] + (b - a)[None] * t[:, None]
+        u, v = fr.px(p[:, 0], p[:, 1])
+        ui = np.clip(u.astype(int), 0, fr.w - 1)
+        vi = np.clip(v.astype(int), 0, fr.h - 1)
+        vis = p[:, 2] >= zmin3[vi, ui] - EPS
+        if vis.all():
+            out.append((a[:2], b[:2]))
+            continue
+        i = 0
+        while i < n:
+            if vis[i]:
+                j = i
+                while j + 1 < n and vis[j + 1]:
+                    j += 1
+                if j > i:
+                    out.append((p[i, :2], p[j, :2]))
+                i = j + 1
+            else:
+                i += 1
+    return out
+
+
+def chain(pieces, tol=0.04, min_line=None):
+    """Join pieces that share endpoints into polylines, then simplify."""
+    key = lambda p: (round(p[0] * 200), round(p[1] * 200))
+    nbr = {}
+    pts = {}
+    for k, (a, b) in enumerate(pieces):
+        ka, kb = key(a), key(b)
+        if ka == kb:
+            continue
+        pts[ka], pts[kb] = a, b
+        nbr.setdefault(ka, []).append((kb, k))
+        nbr.setdefault(kb, []).append((ka, k))
+    used = set()
+    lines = []
+
+    def walk(start):
+        line = [start]
+        cur = start
+        while True:
+            nxt = None
+            for kb, k in nbr[cur]:
+                if k not in used:
+                    nxt = (kb, k)
+                    break
+            if not nxt:
+                break
+            used.add(nxt[1])
+            cur = nxt[0]
+            line.append(cur)
+            if len(nbr[cur]) != 2:
+                break
+        return line
+
+    for s in [k for k, v in nbr.items() if len(v) != 2] + list(nbr):
+        while any(k not in used for _, k in nbr[s]):
+            l = walk(s)
+            if len(l) > 1:
+                lines.append(np.array([pts[k] for k in l]))
+    lines = [rdp(l, tol) for l in lines]
+    ml = MIN_LINE if min_line is None else min_line
+    return [l for l in lines if np.linalg.norm(np.diff(l, axis=0), axis=1).sum() >= ml]
+
+
+def rdp(p, tol):
+    if len(p) < 3:
+        return p
+    a, b = p[0], p[-1]
+    ab = b - a
+    L = np.linalg.norm(ab)
+    if L < 1e-9:
+        d = np.linalg.norm(p - a, axis=1)
+    else:
+        d = np.abs(ab[0] * (p[:, 1] - a[1]) - ab[1] * (p[:, 0] - a[0])) / L
+    i = int(np.argmax(d))
+    if d[i] > tol:
+        return np.vstack([rdp(p[:i + 1], tol)[:-1], rdp(p[i:], tol)])
+    return np.array([a, b])
+
+
+def fill_path(meshes, fr, holes=True):
+    """Projected outline of meshes, as an SVG path in mm (even-odd)."""
+    mask = np.zeros((fr.h, fr.w), np.uint8)
+    for m in meshes:
+        u, v = fr.px(m.vertices[:, 0], m.vertices[:, 1])
+        uv = (np.stack([u, v], 1) * 4).astype(np.int32)
+        cv2.fillPoly(mask, [uv[f] for f in m.faces], 255, lineType=cv2.LINE_8, shift=2)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    cs, _ = cv2.findContours(mask, cv2.RETR_CCOMP if holes else cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    d = []
+    for c in cs:
+        c = cv2.approxPolyDP(c, 1.2, True)[:, 0, :]
+        if cv2.contourArea(c) < 40:
+            continue
+        if len(c) < 3:
+            continue
+        x, y = fr.mm(c[:, 0] + 0.5, c[:, 1] + 0.5)
+        d.append('M' + ' '.join(f'{a:.1f} {-b:.1f}' for a, b in zip(x, y)) + 'Z')
+    return ''.join(d)
+
+
+def lines_path(lines):
+    return ''.join('M' + ' '.join(f'{x:.1f} {-y:.1f}' for x, y in l) for l in lines)
+
+
+# ---------------------------------------------------------------- section
+
+
+def section_polys(m):
+    """Cut faces at depth 0 (the section plane), upper half only, in mm."""
+    s = m.section(plane_origin=[0, 0, 0], plane_normal=[0, 0, 1])
+    if s is None:
+        return []
+    polys = []
+    for e in s.discrete:
+        p = clip_upper(e[:, :2])
+        if len(p) >= 3:
+            polys.append(p)
+    return polys
+
+
+def clip_upper(p):
+    out = []
+    n = len(p)
+    for i in range(n):
+        a, b = p[i], p[(i + 1) % n]
+        ina, inb = a[1] >= 0, b[1] >= 0
+        if ina:
+            out.append(a)
+        if ina != inb:
+            t = a[1] / (a[1] - b[1])
+            out.append(a + (b - a) * t)
+    return np.array(out)
+
+
+def poly_path(polys):
+    return ''.join('M' + 'L'.join(f'{x:.2f} {-y:.2f}' for x, y in rdp(np.vstack([p, p[:1]]), 0.01)[:-1]) + 'Z'
+                   for p in polys)
+
+
+# ---------------------------------------------------------------- view
+
+THETA = 58   # degrees between the pod's axis and the line of sight
+PHI = 38     # where the viewer stands around the axis
+AXIS_ANGLE = -17  # on the sheet, the axis (front end) points this many degrees below the left
+
+
+def view_matrix():
+    t, f = math.radians(THETA), math.radians(PHI)
+    v = np.array([math.sin(t) * math.cos(f), math.sin(t) * math.sin(f), math.cos(t)])  # towards viewer
+    up0 = np.array([0, 1.0, 0]) - v[1] * v
+    up0 /= np.linalg.norm(up0)
+    right = np.cross(up0, v)
+    R = np.stack([right, up0, v])
+    # roll on the sheet so the axis runs at AXIS_ANGLE
+    a = R @ np.array([0, 0, 1.0])
+    cur = math.degrees(math.atan2(a[1], a[0]))
+    want = 180 + AXIS_ANGLE if a[0] < 0 else 180 + AXIS_ANGLE  # front end towards the lower left
+    roll = math.radians(want - cur)
+    c, s_ = math.cos(roll), math.sin(roll)
+    Rz = np.array([[c, -s_, 0], [s_, c, 0], [0, 0, 1]])
+    R = Rz @ R
+    M = np.eye(4)
+    M[:3, :3] = R
+    return M, v
+
+
+def project(m, M):
+    m = m.copy()
+    m.apply_transform(M)
+    return m
+
+
+# ---------------------------------------------------------------- fasteners
+
+
+def revolve(profile, sections=40):
+    return trimesh.creation.revolve(np.array(profile, float), sections=sections)
+
+
+def bolt_mesh():
+    """M3 x 10 socket head cap screw. z = 0 at the head's bearing face, shank to +z."""
+    p = [(0, -3.0 + 1.6), (1.25, -3.0 + 1.6), (1.25, -3.0), (2.45, -3.0), (2.75, -2.7), (2.75, 0), (1.5, 0)]
+    z = 0.6
+    while z < 9.2:
+        p += [(1.5, z), (1.32, z + 0.18), (1.5, z + 0.36)]
+        z += 0.7
+    p += [(1.5, 9.6), (1.1, 10.0), (0, 10.0)]
+    return revolve(p)
+
+
+def insert_mesh():
+    """M3 heat-set insert, 5.7 long, knurled in two bands. z = 0 at the top face."""
+    p = [(1.5, 0), (2.0, 0), (2.0, 0.4)]
+    z = 0.4
+    for band in ((0.6, 2.4), (3.3, 5.1)):
+        p.append((2.0, band[0]))
+        z = band[0]
+        while z < band[1] - 0.1:
+            p += [(2.3, z + 0.15), (2.0, z + 0.3)]
+            z += 0.3
+    p += [(2.0, 5.7), (1.5, 5.7)]
+    return revolve(p + [(1.5, 0)])
+
+
+# ---------------------------------------------------------------- parts
+
+BOSS_R = 21.5
+CARRIER_SHIFT = 9.5
+EXPLODE = dict(ring=50.4, display=38.4, carrier=31.8, can=0, insert=-12.7, cover=-19.7, bolt=-44.6)
+NR = None
+
+
+def load_parts(stl_dir, boss_deg):
+    R = rot_z(boss_deg)
+    ring = trimesh.load(stl_dir / 'ring.stl')
+    ring.apply_transform(trimesh.transformations.rotation_matrix(math.pi, [1, 0, 0]))
+    can = trimesh.load(stl_dir / 'can.stl'); can.apply_transform(tr(-29 - 1.5))
+    cover = trimesh.load(stl_dir / 'cover.stl'); cover.apply_transform(tr(-12 - 30.5))
+    for m in (ring, can, cover):
+        m.apply_transform(R)
+    g = trimesh.load(GLB)
+    display, carrier = [], []
+    for n in g.graph.nodes_geometry:
+        if not n.startswith(('carrier', 'display')):
+            continue
+        T, gn = g.graph[n]
+        m = g.geometry[gn].copy()
+        m.apply_transform(T)
+        m.apply_transform(tr(-2.77 - 1.5 + (CARRIER_SHIFT if n.startswith('carrier') else 0)))
+        m.apply_transform(R)
+        (carrier if n.startswith('carrier') else display).append(m)
+    fasteners = {}
+    nr = NR
+    for k in range(3):
+        a = math.radians(boss_deg + 120 * k)
+        pos = [BOSS_R * math.cos(a), BOSS_R * math.sin(a)]
+        b = bolt_mesh()  # bearing face on the counterbore floor (z = -34.6), shank forward
+        b.apply_transform(trimesh.transformations.translation_matrix([pos[0], pos[1], -34.6]))
+        i = insert_mesh()  # flush with the can's back face (z = -30.5), going forward
+        i.apply_transform(trimesh.transformations.translation_matrix([pos[0], pos[1], -30.5]))
+        side = float(np.dot(pos, nr[:2]))
+        where = 'plane' if abs(side) < 1 else ('near' if side > 0 else 'far')
+        fasteners[f'bolt_{where}'] = b
+        fasteners[f'insert_{where}'] = i
+    return dict(ring=ring, can=can, cover=cover,
+                display=trimesh.util.concatenate(display), carrier=trimesh.util.concatenate(carrier),
+                **fasteners)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--stl-dir', type=Path, required=True)
+    a = ap.parse_args()
+    M, v = view_matrix()
+    # Put one boss in the cut plane, on the side that is up on the sheet.
+    nr = np.array([v[0], v[1], 0]); nr /= np.linalg.norm(nr)
+    t = np.array([-nr[1], nr[0], 0])
+    if (M[:3, :3] @ t)[1] < 0:
+        t = -t
+    boss_deg = math.degrees(math.atan2(t[1], t[0]))
+    global NR
+    NR = nr
+    parts = load_parts(a.stl_dir, boss_deg)
+
+    # Half section: shells lose the half facing the viewer.
+    cut = {}
+    for n in ('ring', 'can', 'cover'):
+        m = parts[n]
+        sec = m.section(plane_origin=[0, 0, 0], plane_normal=nr)
+        loops = [ (M[:3, :3] @ e.T).T for e in sec.discrete ] if sec is not None else []
+        kept = project(slice_keep(m, -nr), M)
+        cut[n] = (crease_tree(kept), decimate(kept, 80000 if n != 'cover' else 60000), loops)
+    for n in parts:
+        if n not in cut:
+            full = project(parts[n], M)
+            cut[n] = (None, decimate(full, 16000), [])
+
+    allv = np.vstack([c[1].vertices for c in cut.values()])
+    fr = Frame(allv[:, 0].min() - 3, allv[:, 1].min() - 3, allv[:, 0].max() + 3, allv[:, 1].max() + 3)
+    out = {'parts': {}}
+    for n, (creases, m, loops) in cut.items():
+        zb = zbuffer([m], fr)
+        lines = chain(visible_pieces(edges_of(m, creases), zb, fr), min_line=1.8 if creases is not None else None)
+        ys = m.vertices[:, 1]
+        top = m.vertices[np.argmax(ys)]
+        bot = m.vertices[np.argmin(ys)]
+        out['parts'][n] = dict(
+            lines=lines_path(lines),
+            fill=fill_path([m], fr, holes=False),
+            section=poly_path([l[:, :2] for l in loops]),
+            top=[round(float(top[0]), 2), round(float(-top[1]), 2)],
+            bot=[round(float(bot[0]), 2), round(float(-bot[1]), 2)],
+            bounds=[round(float(m.vertices[:, 0].min()), 2), round(float(-m.vertices[:, 1].max()), 2),
+                    round(float(m.vertices[:, 0].max()), 2), round(float(-m.vertices[:, 1].min()), 2)],
+        )
+        print(n, {k: len(v) for k, v in out['parts'][n].items() if isinstance(v, str)})
+    ax = M[:3, :3] @ np.array([0, 0, 1.0])
+    out['axis'] = [round(float(ax[0]), 4), round(float(-ax[1]), 4)]  # SVG direction of +1 mm towards the front
+    out['explode'] = EXPLODE
+    b = M[:3, :3] @ np.array([BOSS_R * t[0], BOSS_R * t[1], 0])
+    out['boss'] = [round(float(b[0]), 2), round(float(-b[1]), 2)]  # the section-plane boss at z = 0
+    import json
+    (ROOT / 'scripts/pod-blueprint/parts.json').write_text(json.dumps(out))
+
+
+if __name__ == '__main__':
+    main()

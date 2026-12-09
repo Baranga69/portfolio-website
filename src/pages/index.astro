@@ -6,6 +6,7 @@ import GaugeScreens from '../components/GaugeScreens.astro';
 import RobotRenders from '../components/RobotRenders.astro';
 import PcbBoard from '../components/PcbBoard.astro';
 import TappiFlow from '../components/TappiFlow.astro';
+import PodBlueprint from '../components/PodBlueprint.astro';
 import TappiIngest from '../components/TappiIngest.astro';
 import TappiCategories from '../components/TappiCategories.astro';
 import { layers } from '../data/layers';
@@ -38,7 +39,7 @@ const projects = [
         'ESP-IDF and LVGL 9, rendered in software and pushed over QSPI. Redrawing only what changed cut per-frame CPU two to six times; the boost screen went from 16 frames a second to around 60. A PC simulator runs the same UI code for design work, and the display opens with an animated Commerin intro.',
       board:
         'Sits on the carrier board below, which I designed to bring the car\'s power, CAN bus and dash-dimmer signal to the ESP32-S3.',
-      body: 'A 3D-printed shell, in progress, that houses the screen, the carrier board, a speaker and its connector in one body sized to drop into a standard 52 mm gauge pod.',
+      body: 'A printed pod, now at version 16, sized to drop into a standard 52 mm gauge pod: a ring that screws onto the can\'s thread and holds the screen in, the can that carries the boards, and a cover bolted to the back with three M3 bolts into heat-set inserts melted into the can\'s bosses. It also makes room for a speaker and its connector.',
     },
     note: 'Next: CAN data from the ECU, the board\'s own IMU for G-force, finishing the shell and fitting it in the car.',
     stack: ['ESP32-S3', 'ESP-IDF', 'LVGL 9', 'C', 'Kotlin', 'Jetpack Compose', 'BLE GATT', 'Android NDK', 'Fusion 360 Electronics'],
@@ -240,7 +241,7 @@ const roles = [
       <h2 class="section__title" id="work-h">Builds</h2>
       {projects.map((p) => (
         <Project {...p}>
-          {p.drawing === 'gauge' && <GaugeScreens />}
+          {p.drawing === 'gauge' && <><GaugeScreens /><PodBlueprint /></>}
           {p.drawing === 'robot' && <RobotRenders />}
           {p.drawing === 'pcb' && <PcbBoard />}
           {p.drawing === 'tappi' && <><TappiIngest /><TappiCategories /><TappiFlow /></>}
