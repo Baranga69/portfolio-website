@@ -1,81 +1,41 @@
 ---
-/* The carrier board: a photo of the assembled board as the still, a button
-   that swaps it for an interactive 3D model of the carrier mated to the
-   Waveshare display board, then the copper layout and schematic.
-
-   This is the only JavaScript on the site, and none of it runs until someone
-   asks for the 3D view: the button stays hidden without JS, and model-viewer
-   (with three.js) is a separate chunk fetched on the first click. The model is
-   a GLB built from two STLs (Keith's colour export of the carrier, soldermask
-   recoloured to the real board's purple, and Waveshare's display board, posed
-   on its standoffs and header), served from public/pcb/. */
+/* The carrier board: it builds itself on a blueprint sheet and then turns into
+   the 3D model (CarrierBuild, generated from Keith's STEP and Gerbers), followed
+   by the schematic, the copper layout and the photo of the finished board.
+   Selecting the board in the pod drawing scrolls here and starts the build. */
 import { Image } from 'astro:assets';
+import CarrierBuild from './CarrierBuild.astro';
 import photo from '../assets/pcb/photo.jpg';
 import layout from '../assets/pcb/layout.png';
 import schematic from '../assets/pcb/schematic.png';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const model = `${base}pcb/carrier-assembly.glb`;
 const schematicFull = `${base}pcb/schematic.png`;
 ---
 
 <figure class="pcb">
-  <div class="pcb__stage" data-pcb-stage>
-    <Image
-      class="pcb__still"
-      src={photo}
-      alt="The assembled carrier board, still in its PCBWay panel: purple soldermask, the buck converter and inductor at the top, the resettable fuse and PC817 optocoupler on the left, the SN65HVD230 CAN transceiver at the bottom right, and the 8-pin header along the top edge"
-      widths={[400, 640, 900]}
-      sizes="(min-width: 72rem) 28rem, (min-width: 40rem) 36rem, 100vw"
-      format="webp"
-      quality={80}
-      loading="lazy"
-    />
-    <button type="button" class="pcb__open" data-model={model} hidden>View it in 3D on the display</button>
-  </div>
-  <div class="pcb__drawings">
-    <Image src={layout} alt="Copper layout of the round carrier board in Fusion 360" widths={[240, 400]} sizes="(min-width: 72rem) 13rem, 50vw" format="webp" quality={80} loading="lazy" />
-    <a class="pcb__schematic" href={schematicFull}>
-      <Image src={schematic} alt="Schematic of the carrier board" widths={[240, 400]} sizes="(min-width: 72rem) 13rem, 50vw" format="webp" quality={80} loading="lazy" />
-      <span>Open the schematic</span>
+  <CarrierBuild />
+  <div class="pcb__pictures">
+    <a class="pcb__pic pcb__pic--paper" href={schematicFull}>
+      <Image src={schematic} alt="Schematic of the carrier board" widths={[300, 520]} sizes="(min-width: 60rem) 17rem, (min-width: 40rem) 33vw, 100vw" format="webp" quality={80} loading="lazy" />
+      <span>Schematic, opens full size</span>
     </a>
+    <div class="pcb__pic">
+      <Image src={layout} alt="Copper layout of the round carrier board in Fusion 360" widths={[300, 520]} sizes="(min-width: 60rem) 17rem, (min-width: 40rem) 33vw, 100vw" format="webp" quality={80} loading="lazy" />
+      <span>Copper layout</span>
+    </div>
+    <div class="pcb__pic">
+      <Image
+        src={photo}
+        alt="The assembled carrier board, still in its PCBWay panel: purple soldermask, the buck converter and inductor at the top, the resettable fuse and PC817 optocoupler on the left, the SN65HVD230 CAN transceiver at the bottom right, and the 8-pin header along the top edge"
+        widths={[300, 520]}
+        sizes="(min-width: 60rem) 17rem, (min-width: 40rem) 33vw, 100vw"
+        format="webp"
+        quality={80}
+        loading="lazy"
+      />
+      <span>Version 1, back from PCBWay</span>
+    </div>
   </div>
-  <figcaption>Version 1 as it came back from PCBWay, then the layout and schematic from Fusion 360. The 3D view pulls the carrier off the back of the display board it plugs into, along its three standoffs; drag to turn it.</figcaption>
+  <figcaption>The drawing and the 3D model come from the board's own Fusion 360 files: the copper is the real routing, and every part is where it was placed. Drag the model to turn it.</figcaption>
 </figure>
-
-<script>
-  const button = document.querySelector<HTMLButtonElement>('.pcb__open');
-  const stage = document.querySelector<HTMLElement>('[data-pcb-stage]');
-  if (button && stage) {
-    button.hidden = false;
-    button.addEventListener('click', async () => {
-      button.disabled = true;
-      button.textContent = 'Loading the 3D model…';
-      try {
-        await import('@google/model-viewer');
-        const viewer = document.createElement('model-viewer');
-        viewer.setAttribute('src', button.dataset.model ?? '');
-        viewer.setAttribute('alt', '3D model of the carrier board mounted on the back of the round display board, which you can turn and zoom');
-        viewer.setAttribute('camera-controls', '');
-        viewer.setAttribute('touch-action', 'pan-y');
-        viewer.setAttribute('camera-orbit', '115deg 60deg auto');
-        viewer.setAttribute('shadow-intensity', '0.6');
-        viewer.setAttribute('exposure', '1.1');
-        viewer.className = 'pcb__viewer';
-        viewer.addEventListener('error', () => {
-          button.disabled = false;
-          button.hidden = false;
-          button.textContent = 'The 3D model did not load. Try again';
-          viewer.remove();
-          stage.classList.remove('is-3d');
-        });
-        stage.append(viewer);
-        stage.classList.add('is-3d');
-        button.hidden = true;
-      } catch {
-        button.disabled = false;
-        button.textContent = 'The 3D viewer did not load. Try again';
-      }
-    });
-  }
-</script>

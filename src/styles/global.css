@@ -475,14 +475,6 @@ a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
 
 .pod__bar { margin: 0.75rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
 .pod__hint { margin: 0; font-size: var(--fs-sm); font-stretch: var(--narrow); color: var(--graphite); }
-.pod__back, .pod__again {
-  font: inherit; font-stretch: var(--semi); font-weight: 600; padding: 0.55rem 1.1rem;
-  border-radius: 999px; cursor: pointer;
-}
-.pod__back { border: 0; color: var(--plate); background: var(--accent); }
-.pod__back:hover { background: var(--button-hover); }
-.pod__again { border: 1.5px solid var(--accent); color: var(--accent); background: transparent; }
-.pod__back:focus-visible, .pod__again:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 /* Hotspots: the screen and the carrier board glow when pointed at. */
 .bp-target { cursor: pointer; outline: none; transition: filter 0.2s; }
@@ -511,35 +503,7 @@ a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
   .pod__card { left: 0; right: 0; top: calc(100% + 0.5rem); width: auto; }
 }
 
-/* The carrier board close-up. */
-.pod__svg { transition: transform 0.7s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.45s; }
-.pod.is-board .pod__svg { transform: scale(3.2); opacity: 0; pointer-events: none; }
-.pod__board {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  padding: clamp(0.5rem, 2vw, 1.5rem); box-sizing: border-box;
-  opacity: 0; transform: scale(0.55); pointer-events: none; overflow: visible;
-  transition: transform 0.7s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.45s 0.2s;
-}
-.pod.is-board .pod__board { opacity: 1; transform: none; pointer-events: auto; }
-.cb-copper { fill: none; stroke: var(--bp-copper); stroke-width: 0.07; stroke-linejoin: round; }
-.cb-silk { fill: none; stroke: var(--bp-faint); stroke-width: 0.05; }
-.pod__board .bp-line { stroke-width: 0.11; }
-.cb-part {
-  transform: translate(var(--lx), var(--ly)); opacity: 0;
-  transition: transform 0.55s cubic-bezier(0.3, 1.35, 0.55, 1) var(--d), opacity 0.2s var(--d);
-}
-.cb-part.is-placed { transform: none; opacity: 1; }
-.cb-part.is-hot .bp-line { stroke: var(--bp-hot); }
-.pod__board.is-printed .cb-bare { animation: cb-bare 1.1s ease-out both; }
-.pod__board.is-printed .cb-copper, .pod__board.is-printed .cb-silk { animation: cb-bare 0.8s ease-out 0.7s both; }
-@keyframes cb-bare { from { opacity: 0; } to { opacity: 1; } }
-.pod__steps { margin: 0.9rem 0 0; padding-left: 1.4rem; display: grid; gap: 0.3rem; font-size: var(--fs-sm); color: var(--graphite); max-width: var(--measure); }
-.pod__steps b { color: var(--ink); font-weight: 600; }
-.pod__steps li { transition: color 0.3s; }
-.pod__steps li.is-now, .pod__steps li.is-now b { color: var(--accent); }
-@media (prefers-reduced-motion: reduce) {
-  .pod__svg, .pod__board, .cb-part { transition: none !important; }
-}
+
 .pod__toggle {
   font: inherit;
   font-stretch: var(--semi);
@@ -646,7 +610,7 @@ a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
   .project { grid-template-columns: 4rem minmax(0, 1fr); gap: 2rem; }
   .project__body { display: grid; grid-template-columns: minmax(0, 42rem) minmax(0, 1fr); column-gap: 3rem; }
   .project__body > * { grid-column: 1; }
-  .project__body > .screens, .project__body > .renders, .project__body > .pcb, .project__body > .flow, .project__body > .pod { grid-column: 1 / -1; }
+  .project__body > .screens, .project__body > .renders, .project__body > .pcb, .project__body > .flow, .project__body > .pod, .project__body > .pcb { grid-column: 1 / -1; }
 }
 
 /* Wide screens: the visuals sit beside the write-up (rules under each component). */
@@ -760,51 +724,60 @@ a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
 
 /* ---------- Carrier board: still layout, 3D on request, schematic ---------- */
 
-.pcb { margin-top: 1.5rem; max-width: 40rem; }
-.pcb__stage { position: relative; background: #262A34; border-radius: 3px; aspect-ratio: 1; overflow: hidden; }
-.pcb__still { display: block; width: 100%; height: 100%; object-fit: cover; }
-.pcb__stage.is-3d .pcb__still { visibility: hidden; }
-.pcb__viewer { position: absolute; inset: 0; width: 100%; height: 100%; background: #262A34; --poster-color: transparent; }
-.pcb__open {
-  position: absolute;
-  left: 50%;
-  bottom: 0.9rem;
-  transform: translateX(-50%);
-  min-height: 44px;
-  padding: 0.55rem 1rem;
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--plate);
-  background: var(--accent);
-  border: 0;
-  border-radius: 3px;
-  white-space: nowrap;
-  cursor: pointer;
+.pcb { margin-top: 1.5rem; }
+.pcb__pictures { margin-top: 1rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; align-items: start; }
+@media (max-width: 40rem) { .pcb__pictures { grid-template-columns: 1fr; } }
+.pcb__pic { display: block; margin: 0; text-decoration: none; color: var(--graphite); }
+.pcb__pic img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 3px; background: #262A34; }
+.pcb__pic--paper img { object-fit: contain; background: #fff; border: 1px solid var(--rule); }
+.pcb__pic span { display: block; margin-top: 0.35rem; font-size: var(--fs-sm); font-stretch: var(--narrow); }
+a.pcb__pic span { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 0.18em; }
+.pcb figcaption { margin-top: 0.75rem; font-size: var(--fs-sm); font-stretch: var(--narrow); color: var(--graphite); max-width: var(--measure); }
+
+/* The carrier board builds itself (CarrierBuild.astro, generated), then the
+   3D model takes over on the same sheet. */
+.cb__sheet {
+  position: relative; overflow: hidden; aspect-ratio: var(--cb-ratio);
+  max-height: min(78vh, 40rem); margin-inline: auto;
+  border-radius: 4px; padding: clamp(0.5rem, 2vw, 1.5rem);
+  background-color: var(--bp-ground);
+  background-image:
+    linear-gradient(var(--bp-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
-.pcb__open:hover { background: var(--button-hover); }
-.pcb__open:disabled { cursor: progress; opacity: 0.85; }
-.pcb__drawings { margin-top: 0.75rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; align-items: start; }
-.pcb__drawings > img { display: block; width: 100%; height: auto; aspect-ratio: 1882 / 1628; object-fit: cover; border-radius: 3px; background: #262A34; }
-.pcb__schematic { display: block; text-decoration: none; }
-.pcb__schematic img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--rule); border-radius: 3px; }
-.pcb__schematic span {
-  display: inline-block;
-  margin-top: 0.4rem;
-  font-size: var(--fs-sm);
-  font-stretch: var(--narrow);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+.cb__svg { display: block; width: 100%; height: 100%; overflow: visible; transition: opacity 0.6s, transform 0.8s cubic-bezier(0.65, 0, 0.25, 1); }
+.cb.is-3d .cb__svg { opacity: 0; transform: scale(0.96); }
+.cb__viewer {
+  position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; --poster-color: transparent;
+  opacity: 0; pointer-events: none; transition: opacity 0.6s 0.15s;
 }
-.pcb figcaption {
-  margin-top: 0.6rem;
-  font-size: var(--fs-sm);
-  font-stretch: var(--narrow);
-  color: var(--graphite);
+.cb.is-3d .cb__viewer { opacity: 1; pointer-events: auto; }
+.cb__svg .bp-line { stroke-width: 0.11; }
+.cb-copper { fill: none; stroke: var(--bp-copper); stroke-width: 0.07; stroke-linejoin: round; }
+.cb-silk { fill: none; stroke: var(--bp-faint); stroke-width: 0.05; }
+.cb.is-live .cb-part {
+  transform: translate(var(--lx), var(--ly)); opacity: 0;
+  transition: transform 0.55s cubic-bezier(0.3, 1.35, 0.55, 1) var(--d), opacity 0.2s var(--d);
 }
-@media (min-width: 72rem) {
-  .project__body > .pcb { grid-column: 2; grid-row: 1 / span 8; align-self: start; margin-top: 0.4rem; }
+.cb.is-live .cb-part.is-placed { transform: none; opacity: 1; }
+.cb-part.is-hot .bp-line { stroke: var(--bp-hot); }
+.cb__svg.is-printed .cb-bare { animation: cb-bare 1s ease-out both; }
+.cb__svg.is-printed .cb-copper, .cb__svg.is-printed .cb-silk { animation: cb-bare 0.8s ease-out 0.6s both; }
+@keyframes cb-bare { from { opacity: 0; } to { opacity: 1; } }
+.cb__bar { margin: 0.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; }
+.cb__again, .cb__turn { font: inherit; font-stretch: var(--semi); font-weight: 600; padding: 0.55rem 1.1rem; border-radius: 999px; cursor: pointer; }
+.cb__turn { border: 0; color: var(--plate); background: var(--accent); }
+.cb__turn:hover { background: var(--button-hover); }
+.cb__turn:disabled { cursor: progress; opacity: 0.85; }
+.cb__again { border: 1.5px solid var(--accent); color: var(--accent); background: transparent; }
+.cb__again:focus-visible, .cb__turn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.cb__steps { margin: 0.9rem 0 0; padding-left: 1.4rem; display: grid; gap: 0.3rem; font-size: var(--fs-sm); color: var(--graphite); max-width: var(--measure); }
+.cb__steps b { color: var(--ink); font-weight: 600; }
+.cb__steps li { transition: color 0.3s; }
+.cb__steps li.is-now, .cb__steps li.is-now b { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .cb__svg, .cb__viewer, .cb-part { transition: none !important; }
 }
 
 /* ---------- Plain lists: off the stack, experience ---------- */

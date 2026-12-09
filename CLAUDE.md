@@ -10,7 +10,7 @@ font file, no third-party requests at all. JavaScript on load is small: an
 inline script in <head> that adds `.js-anim` (skipped under reduced motion), an
 IntersectionObserver that lights up each build's glyph, and the click handlers
 for the two heavy features, which load **only on click**: the 3D carrier board
-(model-viewer ~1MB + GLB) and the **live gauge** (`public/gauge/gauge.wasm`,
+(model-viewer ~1MB + 1.1MB GLB, after the board builds itself) and the **live gauge** (`public/gauge/gauge.wasm`,
 ~930KB, ~330KB gzipped).
 
 ## Design direction — the layer stack (since 2026-12-08)
@@ -85,16 +85,24 @@ real physical order, which is what licenses drawing them as a stack.
   the sheet, then it comes apart once by itself.
 - **Pod blueprint hotspots (Keith, 2026-12-09):** the screen and the carrier
   board glow on hover/focus (`.bp-target`, keyboard reachable). The screen
-  opens a card with Keith's reasons for the display. The carrier zooms the
-  sheet into a **board close-up** that builds itself: bare board, his real
-  top copper (from the Gerbers) and silkscreen, then the parts from his STEP
-  drop on in circuit order (power in, 5 V buck, CAN, dash dimmer, connectors)
-  while the matching step lights up in the list below. Generated:
-  `scripts/carrier-assembly/step2meshes.py` (needs `cadquery-ocp`) turns the
-  STEP into meshes, `scripts/carrier-assembly/make.py --step-npz ... --gerbers
-  <dir with copper_top.gbr, silkscreen_top.gbr>` writes `board.json`, and the
-  pod's `emit.py` folds it in. L1 and R2 have no 3D model in the STEP; they
-  are drawn as boxes of their real size.
+  opens a card with Keith's reasons for the display. Selecting the carrier
+  scrolls to the carrier section and fires `carrier:build`.
+- **Carrier build (Keith, 2026-12-09)** (`CarrierBuild.astro`, top of the
+  carrier section, generated): on a blueprint sheet the board builds itself:
+  bare board, his real top copper (Gerbers) and silkscreen, then the parts
+  from his STEP drop on in circuit order (power in, 5 V buck, CAN, dash
+  dimmer, connectors) while the step lights up in the list. Then the drawing
+  hands over to model-viewer (`public/pcb/carrier.glb`, carrier only, from
+  the STEP) at the drawing's exact angle and it rolls a full turn, then the
+  visitor can drag it. model-viewer + GLB (~1.1 MB) load only on
+  interaction: arriving via the pod click, or "Turn it in 3D" (shown at the
+  end of the build for visitors who only scrolled). Under it: schematic,
+  copper layout, photo (Keith's order). Pipeline:
+  `scripts/carrier-assembly/step2meshes.py` (needs `cadquery-ocp`) STEP ->
+  meshes; `make.py --step-npz ... --gerbers <dir>` -> `board.json`;
+  `make_glb.py` -> GLB; `emit.py` -> component. L1 and R2 have no 3D model
+  in the STEP; they are boxes of their real size. The older
+  carrier-on-display GLB is gone.
 - **Tappi diagrams, three in a row (2026-12-08):** `TappiIngest.astro` (SMS →
   regex engine → categorised into SQLite → budgets, timeline, chat; the
   under-15 s onboarding span), `TappiCategories.astro` (filing a payment makes
@@ -266,12 +274,8 @@ real physical order, which is what licenses drawing them as a stack.
   optocoupler → ILL_OUT; JST S5B-XH harness (12V, CANH, CANL, GND, ILL);
   8-pin header to the Waveshare board (5V, GND, 3V3, …, CAN_TX, CAN_RX,
   ILL_OUT); TP1–3. Fusion 360, SnapEDA footprints, made at PCBWay. Assets:
-  `src/assets/pcb/` (layout, schematic), `public/pcb/` (full schematic,
-  `carrier-assembly.glb`: his colour STL of the carrier — per-face colours
-  decoded from the Materialise attribute bytes, one material per colour, the
-  green soldermask recoloured to the real board's purple — posed under
-  Waveshare's ESP32-S3-Touch-AMOLED-1.75 STL, rotated so the mounting holes
-  and 8-pin header line up; the gap between boards is approximate). Keith
+  `src/assets/pcb/` (layout, schematic, photo), `public/pcb/` (full
+  schematic, `carrier.glb` built from his STEP). Keith
   confirmed (2026-12-08) R4 is the 0 Ω termination link and the optocoupler
   input is the **dash dimmer**. The still is his photo of the assembled v1
   board in its PCBWay panel (`src/assets/pcb/photo.jpg`).
