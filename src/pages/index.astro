@@ -7,6 +7,7 @@ import RobotRenders from '../components/RobotRenders.astro';
 import PcbBoard from '../components/PcbBoard.astro';
 import TappiFlow from '../components/TappiFlow.astro';
 import PodBlueprint from '../components/PodBlueprint.astro';
+import GaugeVideo from '../components/GaugeVideo.astro';
 import TappiIngest from '../components/TappiIngest.astro';
 import TappiCategories from '../components/TappiCategories.astro';
 import { layers } from '../data/layers';
@@ -241,7 +242,7 @@ const roles = [
       <h2 class="section__title" id="work-h">Builds</h2>
       {projects.map((p) => (
         <Project {...p}>
-          {p.drawing === 'gauge' && <><GaugeScreens /><PodBlueprint /></>}
+          {p.drawing === 'gauge' && <><GaugeVideo /><GaugeScreens /><PodBlueprint /></>}
           {p.drawing === 'robot' && <RobotRenders />}
           {p.drawing === 'pcb' && <PcbBoard />}
           {p.drawing === 'tappi' && <><TappiIngest /><TappiCategories /><TappiFlow /></>}

@@ -68,6 +68,13 @@ real physical order, which is what licenses drawing them as a stack.
   targeting wasm32-wasi: `pip install ziglang`; emsdk downloads are blocked in
   the build sandbox). Engine data is the simulator's — say so, as the caption
   does.
+- **Bench video (Keith, 2026-12-09)** (`GaugeVideo.astro`, first visual in
+  the gauge build): his clip of the gauge in the printed v16 pod on the
+  bench, cycling screens. Re-encoded to `public/gauge/bench.mp4` (606x720,
+  H.264 CRF 27, no audio: it was room noise, 2.4 MB); poster
+  `src/assets/gauge/bench-poster.jpg` (the 17:10 clock frame). No JS,
+  `preload="none"`: nothing but the poster loads until play. Caption says
+  bench supply and simulated engine figures.
 - **Gauge pod blueprint (Keith, 2026-12-09; isometric at his request)**
   (`PodBlueprint.astro`, in the gauge build after the screens): his pod v16
   as an exploded **isometric half section** on a blueprint sheet (`--bp-*`
@@ -256,10 +263,11 @@ real physical order, which is what licenses drawing them as a stack.
   **Engine data (Link ECU over CAN) and the on-board IMU are NOT connected yet**
   — engine data and G-force are still simulated, hence the "on the bench"
   status. The daughterboard is the gauge carrier board below. Screen renders on the site come from
-  `docs/screens/` in that repo. **In progress (Keith, 2026-12-08):** a
-  3D-printed shell housing the screen, carrier board, a speaker and its
-  connector, sized to fit a 52 mm gauge pod (on the site as the gauge's Body
-  layer).
+  `docs/screens/` in that repo. **Shell (Keith, 2026-12-08/09):** a
+  3D-printed pod housing the screen, carrier board, a speaker and its
+  connector, sized to fit a 52 mm gauge pod (the gauge's Body layer). v16 is
+  printed and holds the display (his bench video, 2026-12-09); not yet in the
+  car.
 - **Gauge carrier board** — Keith's first PCB (Keith, 2026-12-08). 46 mm round,
   4-layer, fits behind the gauge on its three brass standoffs. Version 1 did
   everything he designed it to do with **no bodge wires or rework** (Keith,
