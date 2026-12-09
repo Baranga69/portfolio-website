@@ -68,17 +68,21 @@ real physical order, which is what licenses drawing them as a stack.
   targeting wasm32-wasi: `pip install ziglang`; emsdk downloads are blocked in
   the build sandbox). Engine data is the simulator's — say so, as the caption
   does.
-- **Gauge pod blueprint (Keith, 2026-12-09)** (`PodBlueprint.astro`, in the
-  gauge build after the screens): his pod v16 (ring, can, cover) as an exploded
-  half section on a blueprint sheet (`--bp-*` tokens). Generated, never edit by
-  hand: `scripts/pod-blueprint/make.py --stl-dir <dir with ring.stl, can.stl,
-  cover.stl>` (z-buffer hidden-line removal, needs shapely + rtree) writes
-  `parts.json`; `emit.py` lays out the parts, fasteners, balloons and
-  dimensions and writes the component. On first view a scan line prints the
-  sheet, then it comes apart once by itself; "Take it apart" / "Put it back
-  together" toggles `.is-apart` (staggered transform transitions in
-  global.css). Layer order (shells' back halves, then boards and fasteners,
-  then shells' front quarters) keeps occlusion right while parts slide.
+- **Gauge pod blueprint (Keith, 2026-12-09; isometric at his request)**
+  (`PodBlueprint.astro`, in the gauge build after the screens): his pod v16
+  as an exploded **isometric half section** on a blueprint sheet (`--bp-*`
+  tokens): the near half of ring, can and cover cut away and hatched; boards
+  and fasteners (3D-modelled M3 x 10 bolts, 5.7 mm inserts) whole. Generated,
+  never edit by hand: `scripts/pod-blueprint/make.py --stl-dir <dir with
+  ring.stl, can.stl, cover.stl>` (view in THETA/PHI/AXIS_ANGLE; z-buffer
+  hidden lines per part; edges from the decimated mesh confirmed against
+  full-res creases; needs shapely, rtree, fast_simplification) writes
+  `parts.json`; `emit.py` writes the component. Parts slide along the axis
+  (`--tx/--ty`, staggered transitions in global.css). Painter's order is back
+  to front along the axis; the section-plane bolt and insert switch order as
+  they clear (script in the component, timed to the CSS delays); fasteners in
+  the cut-away half show only while apart. On first view a scan line prints
+  the sheet, then it comes apart once by itself.
 - **Tappi diagrams, three in a row (2026-12-08):** `TappiIngest.astro` (SMS →
   regex engine → categorised into SQLite → budgets, timeline, chat; the
   under-15 s onboarding span), `TappiCategories.astro` (filing a payment makes
