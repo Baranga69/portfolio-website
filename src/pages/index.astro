@@ -31,7 +31,7 @@ const projects = [
     title: 'Digital gauge',
     status: 'on the bench',
     summary:
-      'A replacement for a dead gauge in the car: a 1.75-inch round AMOLED on an ESP32-S3, running 25 screens I designed, fed by a companion app on the phone and, next, by the engine computer.',
+      'A replacement for a dead gauge in the car, and one gauge that shows many kinds of information in the same space: a 1.75-inch round AMOLED on an ESP32-S3, running 25 screens I designed, fed by a companion app on the phone and, next, by the engine computer.',
     drawing: 'gauge',
     layers: {
       app: 'Kotlin and Compose. A background service starts by itself when the display comes into range and feeds it music, turn-by-turn directions from OsmAnd, compass heading, tilt, calls and the time. The app builds the display\'s own C interface with the NDK, so its previews are the real screens, not pictures of them.',
@@ -50,7 +50,7 @@ const projects = [
     title: 'Gauge carrier board',
     status: 'version 1, on the bench',
     summary:
-      'The board between the car and the gauge: a 46 mm round, four-layer PCB that bolts behind the display on its three brass standoffs. My first PCB. Two weeks from no PCB experience to a version 1 that does everything I designed it to do. The only soldering it needed was the header and pins to the display: no bodge wires, no rework. It has just passed bring-up.',
+      'The board between the car and the gauge: a 46 mm round, four-layer PCB that bolts behind the display on its three brass standoffs. The builds I had seen wired up separate modules for the buck converter, the fuse and the CAN transceiver, which is bulky and fiddly; I wanted all of it as surface-mount parts on one board. My first PCB. Two weeks from no PCB experience to a version 1 that does everything I designed it to do. The only soldering it needed was the header and pins to the display: no bodge wires, no rework. It has just passed bring-up.',
     drawing: 'pcb',
     layers: {
       link: 'The car side of the CAN bus: an SN65HVD230 3.3 V transceiver, a PESD1CAN diode array guarding both bus lines, and a 120 Ω terminator behind a 0 Ω link, so termination can come out if the board is not at the end of the bus.',

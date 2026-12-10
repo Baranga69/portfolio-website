@@ -79,7 +79,8 @@ real physical order, which is what licenses drawing them as a stack.
   (`PodBlueprint.astro`, in the gauge build after the screens): his pod
   as an exploded **isometric half section** on a blueprint sheet (`--bp-*`
   tokens): the near half of ring, can and cover cut away and hatched; boards
-  and fasteners (3D-modelled M3 x 10 bolts, 5.7 mm inserts) whole. Generated,
+  and fasteners (3D-modelled M3 x 10 bolts, 5 mm inserts) whole. make.py also needs
+  `--carrier-glb` (the old carrier+display mesh: `git show 2617224^:public/pcb/carrier-assembly.glb`). Generated,
   never edit by hand: `scripts/pod-blueprint/make.py --stl-dir <dir with
   ring.stl, can.stl, cover.stl>` (view in THETA/PHI/AXIS_ANGLE; z-buffer
   hidden lines per part; edges from the decimated mesh confirmed against
@@ -265,9 +266,9 @@ real physical order, which is what licenses drawing them as a stack.
   status. The daughterboard is the gauge carrier board below. Screen renders on the site come from
   `docs/screens/` in that repo. **Shell (Keith, 2026-12-08/09):** a
   3D-printed pod housing the screen, carrier board, a speaker and its
-  connector, sized to fit a 52 mm gauge pod (the gauge's Body layer). The pod is
-  printed and holds the display (his bench video, 2026-12-09); not yet in the
-  car.
+  connector, sized to fit a 52 mm gauge pod (the gauge's Body layer). The pod was
+  printed on 2026-12-09 and holds the display (his bench video that day); not
+  yet in the car.
 - **Gauge carrier board** — Keith's first PCB (Keith, 2026-12-08). 46 mm round,
   4-layer, fits behind the gauge on its three brass standoffs. Version 1 did
   everything he designed it to do with **no bodge wires or rework** (Keith,
@@ -292,16 +293,20 @@ real physical order, which is what licenses drawing them as a stack.
   (fits a 52 mm pod), 49 mm bore, three bosses at the back on a 21.5 mm radius
   with Ø4.0 holes 6.5 mm deep for M3 heat-set inserts; cover bolted on with
   three M3 bolts (Ø6.2 counterbore, Ø3.4 clearance, floor 4.1 mm from the
-  mating face). Assembled depth 42.5 mm. **Assumed, not confirmed:** insert
-  length 5.7 mm and bolts M3 x 10 socket head (the drawing shows those; the
+  mating face). Assembled depth 42.5 mm. Inserts are 5 mm long (Keith, 2026-12-10). **Assumed, not confirmed:**
+  bolts M3 x 10 socket head (the drawing shows those; the
   page text says only "M3"). Where the boards sit inside the can is
   approximate, and the caption says so.
-  **The idea (Keith, 2026-12-10):** a dead gauge in his cluster, and one gauge that shows many kinds of information in the same space; the car has three 52 mm gauges, each showing something different. **Why this display (Keith, 2026-12-09/10):** AMOLED for true blacks, so it disappears into the dash and looks almost OEM;
+  **The idea (Keith, 2026-12-10), early October 2026:** watching a YouTuber replace
+  his whole WRX cluster with off-the-shelf modules (buck converter, fuse, CAN
+  transceiver), which Keith found bulky and fiddly: it could all be SMD parts on
+  one board, and he knew no PCB design. Plus a dead gauge in his cluster (the
+  coolant gauge, far right of the Legacy's cluster), and one gauge that shows many kinds of information in the same space; the car has three 52 mm gauges, each showing something different. **Why this display (Keith, 2026-12-09/10):** AMOLED for true blacks, so it disappears into the dash and looks almost OEM;
   about 48 mm across, the best fit for a 52 mm pod; QSPI interface; Wi-Fi and
-  BLE on the ESP32-S3. **Open question:** the Gerber job file (Fusion,
-  2026-10-18) and the STEP both show **2 copper layers**, while Keith said
-  4-layer and the site says so. Asked him on 2026-12-09; do not change it
-  until he answers.
+  BLE on the ESP32-S3. **Four layers, confirmed by Keith (2026-12-10)**, although the Gerber job file
+  and the STEP export show two copper layers; the site says four. The buck is the
+  **LMR16010** (Keith, 2026-12-10); the STEP's `VREG_LM5017MR` is only the 3D
+  model's name.
   **Version 2 in the works (Keith, 2026-12-08):** K-line and OBD-II (the most
   widespread target) alongside CAN, 24 V truck support, six analog inputs,
   likely six layers.

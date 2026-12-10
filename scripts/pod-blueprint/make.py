@@ -31,7 +31,7 @@ import numpy as np
 import trimesh
 
 ROOT = Path(__file__).resolve().parents[2]
-GLB = ROOT / 'public/pcb/carrier-assembly.glb'
+GLB = ROOT / 'public/pcb/carrier-assembly.glb'  # removed from the site; pass --carrier-glb
 OUT = ROOT / 'src/components/PodBlueprint.astro'
 
 PX_PER_MM = 16
@@ -366,16 +366,16 @@ def bolt_mesh():
 
 
 def insert_mesh():
-    """M3 heat-set insert, 5.7 long, knurled in two bands. z = 0 at the top face."""
+    """M3 heat-set insert, 5 long (Keith, 2026-12-10), knurled in two bands. z = 0 at the top face."""
     p = [(1.5, 0), (2.0, 0), (2.0, 0.4)]
     z = 0.4
-    for band in ((0.6, 2.4), (3.3, 5.1)):
+    for band in ((0.6, 2.2), (2.9, 4.5)):
         p.append((2.0, band[0]))
         z = band[0]
         while z < band[1] - 0.1:
             p += [(2.3, z + 0.15), (2.0, z + 0.3)]
             z += 0.3
-    p += [(2.0, 5.7), (1.5, 5.7)]
+    p += [(2.0, 5.0), (1.5, 5.0)]
     return revolve(p + [(1.5, 0)])
 
 
@@ -427,7 +427,12 @@ def load_parts(stl_dir, boss_deg):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--stl-dir', type=Path, required=True)
+    ap.add_argument('--carrier-glb', type=Path, default=None,
+                    help='carrier + display mesh (git show 2617224^:public/pcb/carrier-assembly.glb)')
     a = ap.parse_args()
+    global GLB
+    if a.carrier_glb:
+        GLB = a.carrier_glb
     M, v = view_matrix()
     # Put one boss in the cut plane, on the side that is up on the sheet.
     nr = np.array([v[0], v[1], 0]); nr /= np.linalg.norm(nr)
