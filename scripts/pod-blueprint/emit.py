@@ -149,7 +149,7 @@ astro = f'''---
       <p class="pod__card-what">Waveshare's ESP32-S3 board with a 1.75-inch round AMOLED, 466 × 466, driven by a CO5300.</p>
       <p class="pod__card-why">Why I chose it:</p>
       <ul>
-        <li>AMOLED, for true blacks at night.</li>
+        <li>AMOLED: true blacks, so at night it disappears into the dash and looks almost factory-fitted.</li>
         <li>About 48 mm across, the size that works best in a 52 mm gauge pod.</li>
         <li>A QSPI interface to the panel.</li>
         <li>Wi-Fi and Bluetooth LE on the ESP32-S3 itself.</li>

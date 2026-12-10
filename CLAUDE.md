@@ -296,7 +296,7 @@ real physical order, which is what licenses drawing them as a stack.
   length 5.7 mm and bolts M3 x 10 socket head (the drawing shows those; the
   page text says only "M3"). Where the boards sit inside the can is
   approximate, and the caption says so.
-  **Why this display (Keith, 2026-12-09):** AMOLED for true blacks at night;
+  **The idea (Keith, 2026-12-10):** a dead gauge in his cluster, and one gauge that shows many kinds of information in the same space; the car has three 52 mm gauges, each showing something different. **Why this display (Keith, 2026-12-09/10):** AMOLED for true blacks, so it disappears into the dash and looks almost OEM;
   about 48 mm across, the best fit for a 52 mm pod; QSPI interface; Wi-Fi and
   BLE on the ESP32-S3. **Open question:** the Gerber job file (Fusion,
   2026-10-18) and the STEP both show **2 copper layers**, while Keith said
