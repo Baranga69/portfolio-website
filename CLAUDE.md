@@ -78,12 +78,15 @@ real physical order, which is what licenses drawing them as a stack.
 - **Gauge pod blueprint (Keith, 2026-12-09; isometric at his request; whole parts
   and finer lines since 2026-12-10, no cutaways)** (`PodBlueprint.astro`, in the
   gauge build after the screens): his pod as an exploded isometric view on a
-  blueprint sheet (`--bp-*` tokens). Every part whole; fasteners are modelled
+  blueprint sheet (`--bp-*` tokens). Can and cover come from his STEP (exact
+  surfaces, not decimated); the ring is still the STL until he sends its STEP. Every part whole; fasteners are modelled
   (M3 x 10 bolts, 5 mm inserts); the display is **Waveshare's STEP** (Keith sent
   it 2026-12-10). Generated, never edit by hand:
   `scripts/carrier-assembly/step2meshes.py <display .stp> display.npz`, then
+  `step2meshes.py gauge-pod-v2.step pod.npz 0.01 0.04` (Keith's pod STEP, 2026-12-10:
+  can and rear cover only, no ring; cosmetic threads), then
   `scripts/pod-blueprint/make.py --stl-dir <dir with ring.stl, can.stl,
-  cover.stl> --display-npz display.npz --carrier-glb <old carrier mesh: git show
+  cover.stl> --pod-npz pod.npz --display-npz display.npz --carrier-glb <old carrier mesh: git show
   2617224^:public/pcb/carrier-assembly.glb>` (view in THETA/PHI/AXIS_ANGLE;
   z-buffer hidden lines per part at 24 px/mm; edges from the decimated mesh
   confirmed against full-res creases; paths to 0.01 mm; ~2.5 min) writes

@@ -387,14 +387,33 @@ CARRIER_SHIFT = 9.5
 EXPLODE = dict(ring=84, display=50, carrier=31.8, can=0, insert=-12.7, cover=-19.7, bolt=-44.6)
 NR = None
 DISPLAY_NPZ = None
+POD_NPZ = None
+FROM_STEP = set()
 
 
 def load_parts(stl_dir, boss_deg):
     R = rot_z(boss_deg)
     ring = trimesh.load(stl_dir / 'ring.stl')
     ring.apply_transform(trimesh.transformations.rotation_matrix(math.pi, [1, 0, 0]))
-    can = trimesh.load(stl_dir / 'can.stl'); can.apply_transform(tr(-29 - 1.5))
-    cover = trimesh.load(stl_dir / 'cover.stl'); cover.apply_transform(tr(-12 - 30.5))
+    can = trimesh.load(stl_dir / 'can.stl')
+    cover = trimesh.load(stl_dir / 'cover.stl')
+    if POD_NPZ:
+        # Keith's pod STEP (2026-12-10): can and rear cover, exact surfaces, no
+        # modelled threads. Its axis runs the other way: flip, then sit each
+        # part where its STL sat (fitted to the STLs: mean distance ~0.3 mm).
+        d = np.load(POD_NPZ, allow_pickle=True)
+        vs = sorted((k for k in d.files if k.startswith('v')), key=lambda k: int(k[1:]))
+        for nm, k in zip(d['names'], vs):
+            m = trimesh.Trimesh(d[k], d['f' + k[1:]], process=False)
+            m.merge_vertices()
+            m.apply_transform(trimesh.transformations.rotation_matrix(math.pi, [1, 0, 0]))
+            m.apply_translation([0, 0, -m.bounds[0, 2]])
+            if 'Can' in str(nm):
+                can = m; FROM_STEP.add('can')
+            elif 'Cover' in str(nm):
+                cover = m; FROM_STEP.add('cover')
+    can.apply_transform(tr(-29 - 1.5))
+    cover.apply_transform(tr(-12 - 30.5))
     for m in (ring, can, cover):
         m.apply_transform(R)
     g = trimesh.load(GLB)
@@ -473,13 +492,16 @@ def mouth_clip(can_pod, can_view, M, fr, ax):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--stl-dir', type=Path, required=True)
+    ap.add_argument('--pod-npz', type=Path, default=None,
+                    help="the pod's STEP as meshes (step2meshes.py <stp> <npz> 0.01 0.04)")
     ap.add_argument('--display-npz', type=Path, default=None,
                     help="the display's STEP as meshes (carrier-assembly/step2meshes.py)")
     ap.add_argument('--carrier-glb', type=Path, default=None,
                     help='carrier + display mesh (git show 2617224^:public/pcb/carrier-assembly.glb)')
     a = ap.parse_args()
-    global GLB, DISPLAY_NPZ
+    global GLB, DISPLAY_NPZ, POD_NPZ
     DISPLAY_NPZ = a.display_npz
+    POD_NPZ = a.pod_npz
     if a.carrier_glb:
         GLB = a.carrier_glb
     M, v = view_matrix()
@@ -500,6 +522,9 @@ def main():
     for n in parts:
         full = project(parts[n], M)
         k = kind(n)
+        if n in FROM_STEP:   # exact surfaces: no decimation, so no noise to filter
+            cut[n] = (None, full, [])
+            continue
         creases = crease_tree(full) if k in TARGET else None
         cut[n] = (creases, decimate(full, TARGET.get(k, 20000)), [])
     allv = np.vstack([c[1].vertices for c in cut.values()])
