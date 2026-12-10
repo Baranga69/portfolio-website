@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 """Write src/components/PodBlueprint.astro from parts.json (made by make.py).
 
-The drawing is an isometric half section: the near half of the ring, can and
-cover is cut away and the cut faces hatched; boards and fasteners stay whole.
-Every part is one group drawn at its assembled position; taking it apart
-moves each group along the pod's axis (a fixed 2D vector on the sheet).
+The drawing is an exploded isometric view of whole parts, no section (Keith,
+2026-12-10). Every part is one group drawn at its assembled position; taking
+it apart moves each group along the pod's axis (a fixed 2D vector on the
+sheet). Painter's order, back to front along the axis, which holds both
+assembled and apart. The display and carrier sit inside the can, so they are
+clipped to what can be seen of them: outside the can's outline, or through
+its mouth (the bore swept forward along the axis), so they slide out of it.
 
-Painter's order. Taken apart, parts are drawn back to front along the axis,
-which is exact for parts separated along it. Assembled, the bolt and insert
-in the section plane stick out of the cut face, so they are drawn after the
-cover and can; the page script moves them between the two orders as they
-clear. Fasteners that sat in the cut-away half only show while apart.
 Separate from make.py so the layout can change without the STLs.
 """
 import json
@@ -35,29 +33,25 @@ def off(n):
     return e * AX[0], e * AX[1]
 
 
-# Only the section-plane bolt and insert differ between the two orders.
-ORDER_TOGETHER = ['bolt_far', 'bolt_near', 'cover', 'insert_far', 'insert_near', 'can',
-                  'insert_plane', 'bolt_plane', 'carrier', 'display', 'ring']
-ORDER_APART = ['bolt_far', 'bolt_plane', 'bolt_near', 'cover', 'insert_far', 'insert_plane', 'insert_near',
-               'can', 'carrier', 'display', 'ring']
+ORDER = ['bolt_far', 'bolt_plane', 'bolt_near', 'cover', 'insert_far', 'insert_plane', 'insert_near',
+         'can', 'carrier', 'display', 'ring']
+INSIDE = ('carrier', 'display')
 BOUGHT = ('display', 'bolt', 'insert')
 TARGETS = {'display': 'The display: why this one', 'carrier': 'The carrier board: watch it built, further down'}
-HATCH = {'ring': 'h1', 'can': 'h2', 'cover': 'h1'}
 
 groups = []
-for n in ORDER_TOGETHER:
+for n in ORDER:
     p = P[n]
     tx, ty = off(n)
     cls = f'bp-part bp-{kind(n)}' + (' bp-near' if n.endswith('_near') else '')
     line_cls = 'bp-line' + (' bp-bought' if kind(n) in BOUGHT else '')
     body = f'<path class="bp-fill {line_cls}" d="{p["fill"]}"/><path class="{line_cls}" d="{p["lines"]}"/>'
-    if p['section']:
-        body += f'<path class="bp-cut" fill="url(#bp-{HATCH[n]})" d="{p["section"]}"/>'
     target = TARGETS.get(n)
     extra = (f' tabindex="0" role="button" aria-label="{target}"' if target else '')
     if target:
         cls += ' bp-target'
-    groups.append(f'<g class="{cls}" data-part="{n}" style="--tx:{f(tx)}px;--ty:{f(ty)}px"{extra}>{body}</g>')
+    g = f'<g class="{cls}" data-part="{n}" style="--tx:{f(tx)}px;--ty:{f(ty)}px"{extra}>{body}</g>'
+    groups.append(f'<g clip-path="url(#bp-mouth)">{g}</g>' if n in INSIDE else g)
 
 # Extents, assembled and apart.
 xs, ys = [], []
@@ -106,15 +100,11 @@ centre = (f'<path class="bp-centre" d="M{f(front * AX[0])} {f(front * AX[1])}L{f
           f'L{f(BOSS[0] + back * AX[0])} {f(BOSS[1] + back * AX[1])}"/>')
 
 X0, X1, Y0, Y1 = min(xs) - 4, max(xs) + 4, min(ys) - 4, max(ys) + 4
-defs = ('<defs>'
-        '<pattern id="bp-h1" width="1.1" height="1.1" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
-        '<path class="bp-hatch" d="M0 0V1.1"/></pattern>'
-        '<pattern id="bp-h2" width="1.1" height="1.1" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">'
-        '<path class="bp-hatch" d="M0 0V1.1"/></pattern>'
-        '</defs>')
+defs = ('<defs><clipPath id="bp-mouth" clipPathUnits="userSpaceOnUse">'
+        f'<path clip-rule="evenodd" d="{D["clip"]}"/></clipPath></defs>')
 svg = (f'<svg class="pod__svg" viewBox="{f(X0)} {f(Y0)} {f(X1 - X0)} {f(Y1 - Y0)}" role="img" aria-labelledby="pod-title pod-desc">'
-       '<title id="pod-title">Gauge pod, isometric half section</title>'
-       '<desc id="pod-desc">A three-quarter view of the gauge pod with the half nearest you cut away. From the front: '
+       '<title id="pod-title">Gauge pod, exploded isometric view</title>'
+       '<desc id="pod-desc">A three-quarter view of the gauge pod. From the front: '
        'the ring, the display board, the carrier board and the can, then three heat-set inserts in the can\'s bosses, '
        'the cover, and three M3 bolts that hold the cover on.</desc>'
        + defs + f'<g class="bp-parts">{"".join(groups)}</g>' + centre + balloons + '</svg>')
@@ -131,13 +121,12 @@ parts_list = [
 li = ''.join(f'<li><b>{t}</b>: {d}</li>' for t, d in parts_list)
 
 astro = f'''---
-/* The gauge pod, v16, as an exploded isometric half section. Generated by
-   scripts/pod-blueprint/emit.py from Keith's STLs (via make.py): do not edit
-   by hand. "Take it apart" slides each part along the axis (the order is set
-   by transition delays in global.css, .pod); the script below swaps the
-   section-plane bolt and insert between two drawing orders as they clear.
-   When the drawing first scrolls into view a scan line prints it across the
-   sheet, the hatching fades in, and it comes apart once by itself. */
+/* The gauge pod, exploded isometric view of whole parts. Generated by
+   scripts/pod-blueprint/emit.py from Keith's STLs and the display STEP (via
+   make.py): do not edit by hand. "Take it apart" slides each part along the
+   axis (the order is set by transition delays in global.css, .pod). When the
+   drawing first scrolls into view a scan line prints it across the sheet,
+   and it comes apart once by itself. */
 ---
 
 <figure class="pod">
@@ -149,7 +138,7 @@ astro = f'''---
       <p class="pod__card-what">Waveshare's ESP32-S3 board with a 1.75-inch round AMOLED, 466 × 466, driven by a CO5300.</p>
       <p class="pod__card-why">Why I chose it:</p>
       <ul>
-        <li>AMOLED, for true blacks at night.</li>
+        <li>AMOLED: true blacks, so at night it disappears into the dash and looks almost factory-fitted.</li>
         <li>About 48 mm across, the size that works best in a 52 mm gauge pod.</li>
         <li>A QSPI interface to the panel.</li>
         <li>Wi-Fi and Bluetooth LE on the ESP32-S3 itself.</li>
@@ -163,9 +152,8 @@ astro = f'''---
   </div>
   <figcaption>
     <ol class="pod__parts">{li}</ol>
-    <p>Drawn from the version 16 CAD files: an isometric half section with the near half cut away, fasteners and
-    boards left whole as a drafter would. Bought parts are drawn fainter. Where the boards sit inside the can is
-    approximate.</p>
+    <p>Drawn from the pod's Fusion 360 files and Waveshare's model of the display board. Bought parts are drawn
+    fainter. Where the boards sit inside the can is approximate.</p>
   </figcaption>
 </figure>
 
@@ -176,32 +164,12 @@ astro = f'''---
   if (fig && btn && layer) {{
     btn.hidden = false;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const together = {json.dumps(ORDER_TOGETHER)};
-    const apart = {json.dumps(ORDER_APART)};
     const byName = new Map<string, Element>();
     layer.querySelectorAll('[data-part]').forEach((g) => byName.set(g.getAttribute('data-part')!, g));
-    let timers: number[] = [];
-    const order = (names: string[]) => names.forEach((n) => layer.appendChild(byName.get(n)!));
-    // Move one part to where it belongs in `names`, leaving the others alone.
-    const place = (part: string, names: string[]) => {{
-      const next = names.slice(names.indexOf(part) + 1).map((n) => byName.get(n)!)[0];
-      layer.insertBefore(byName.get(part)!, next ?? null);
-    }};
     const set = (isApart: boolean) => {{
-      timers.forEach(clearTimeout);
-      timers = [];
       fig.classList.toggle('is-apart', isApart);
       btn.setAttribute('aria-pressed', String(isApart));
       btn.textContent = isApart ? 'Put it back together' : 'Take it apart';
-      if (still) return order(isApart ? apart : together);
-      // Section-plane bolt and insert: behind the cover and can once clear of them,
-      // in front again once seated. Times match the delays in global.css.
-      const steps: [string, number][] = isApart
-        ? [['bolt_plane', 600], ['insert_plane', 1100]]
-        : [['insert_plane', 1650], ['bolt_plane', 2100]];
-      for (const [part, ms] of steps) {{
-        timers.push(window.setTimeout(() => place(part, isApart ? apart : together), ms));
-      }}
     }};
     let touched = false;
     btn.addEventListener('click', () => {{ touched = true; set(!fig.classList.contains('is-apart')); }});

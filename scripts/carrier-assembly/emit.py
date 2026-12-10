@@ -31,7 +31,7 @@ def f(v):
 
 # model-viewer orbit that matches the drawing (glTF is Y-up: board z -> Y, y -> -Z).
 t, p = math.radians(cb.TILT), math.radians(cb.TURN)
-theta = math.degrees(math.atan2(math.sin(t) * math.cos(p), -math.sin(t) * math.sin(p))) - 180  # model-viewer measures from the other side
+theta = math.degrees(math.atan2(math.sin(t) * math.cos(p), -math.sin(t) * math.sin(p)))  # checked against the drawing frame by frame, 2026-12-10
 phi = cb.TILT
 
 bx0, by0, bx1, by1 = B['bounds']
@@ -111,7 +111,9 @@ const model = `${{base}}pcb/carrier.glb`;
       v.setAttribute('interpolation-decay', '60');
       v.setAttribute('touch-action', 'pan-y');
       v.setAttribute('shadow-intensity', '0.5');
-      v.setAttribute('exposure', '1.15');
+      v.setAttribute('exposure', '0.85');
+      v.setAttribute('tone-mapping', 'neutral');
+      v.setAttribute('environment-image', 'neutral');
       v.className = 'cb__viewer';
       sheet.append(v);
       viewer = v;

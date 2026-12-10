@@ -31,13 +31,13 @@ import numpy as np
 import trimesh
 
 ROOT = Path(__file__).resolve().parents[2]
-GLB = ROOT / 'public/pcb/carrier-assembly.glb'
+GLB = ROOT / 'public/pcb/carrier-assembly.glb'  # removed from the site; pass --carrier-glb
 OUT = ROOT / 'src/components/PodBlueprint.astro'
 
-PX_PER_MM = 16
+PX_PER_MM = 24
 EPS = 0.15          # depth tolerance, mm (edges come from full-res meshes, depth from decimated)
 FEATURE_DEG = 32    # dihedral angle that counts as an edge
-MIN_LINE = 0.8     # drop visible scraps shorter than this, mm
+MIN_LINE = 0.5     # drop visible scraps shorter than this, mm
 CARRIER_SHIFT = 9.5
 
 # ---------------------------------------------------------------- geometry
@@ -166,8 +166,9 @@ def edges_of(m, creases=None):
     return P[~on_axis]
 
 
-def visible_pieces(segs, zb, fr):
-    zmin3 = cv2.erode(zb, np.ones((3, 3), np.uint8))  # nearest-surface depth, lenient at edges
+def visible_pieces(segs, zb, fr, k=3, eps=None):
+    eps = EPS if eps is None else eps
+    zmin3 = cv2.erode(zb, np.ones((k, k), np.uint8))  # nearest-surface depth, lenient at edges
     out = []
     for a, b in segs:
         L = np.linalg.norm((b - a)[:2])
@@ -177,7 +178,7 @@ def visible_pieces(segs, zb, fr):
         u, v = fr.px(p[:, 0], p[:, 1])
         ui = np.clip(u.astype(int), 0, fr.w - 1)
         vi = np.clip(v.astype(int), 0, fr.h - 1)
-        vis = p[:, 2] >= zmin3[vi, ui] - EPS
+        vis = p[:, 2] >= zmin3[vi, ui] - eps
         if vis.all():
             out.append((a[:2], b[:2]))
             continue
@@ -195,7 +196,7 @@ def visible_pieces(segs, zb, fr):
     return out
 
 
-def chain(pieces, tol=0.04, min_line=None):
+def chain(pieces, tol=0.015, min_line=None):
     """Join pieces that share endpoints into polylines, then simplify."""
     key = lambda p: (round(p[0] * 200), round(p[1] * 200))
     nbr = {}
@@ -265,18 +266,18 @@ def fill_path(meshes, fr, holes=True):
     cs, _ = cv2.findContours(mask, cv2.RETR_CCOMP if holes else cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     d = []
     for c in cs:
-        c = cv2.approxPolyDP(c, 1.2, True)[:, 0, :]
+        c = cv2.approxPolyDP(c, 0.7, True)[:, 0, :]
         if cv2.contourArea(c) < 40:
             continue
         if len(c) < 3:
             continue
         x, y = fr.mm(c[:, 0] + 0.5, c[:, 1] + 0.5)
-        d.append('M' + ' '.join(f'{a:.1f} {-b:.1f}' for a, b in zip(x, y)) + 'Z')
+        d.append('M' + ' '.join(f'{a:.2f} {-b:.2f}' for a, b in zip(x, y)) + 'Z')
     return ''.join(d)
 
 
 def lines_path(lines):
-    return ''.join('M' + ' '.join(f'{x:.1f} {-y:.1f}' for x, y in l) for l in lines)
+    return ''.join('M' + ' '.join(f'{x:.2f} {-y:.2f}' for x, y in l) for l in lines)
 
 
 # ---------------------------------------------------------------- section
@@ -366,16 +367,16 @@ def bolt_mesh():
 
 
 def insert_mesh():
-    """M3 heat-set insert, 5.7 long, knurled in two bands. z = 0 at the top face."""
+    """M3 heat-set insert, 5 long (Keith, 2026-12-10), knurled in two bands. z = 0 at the top face."""
     p = [(1.5, 0), (2.0, 0), (2.0, 0.4)]
     z = 0.4
-    for band in ((0.6, 2.4), (3.3, 5.1)):
+    for band in ((0.6, 2.2), (2.9, 4.5)):
         p.append((2.0, band[0]))
         z = band[0]
         while z < band[1] - 0.1:
             p += [(2.3, z + 0.15), (2.0, z + 0.3)]
             z += 0.3
-    p += [(2.0, 5.7), (1.5, 5.7)]
+    p += [(2.0, 5.0), (1.5, 5.0)]
     return revolve(p + [(1.5, 0)])
 
 
@@ -383,22 +384,52 @@ def insert_mesh():
 
 BOSS_R = 21.5
 CARRIER_SHIFT = 9.5
-EXPLODE = dict(ring=50.4, display=38.4, carrier=31.8, can=0, insert=-12.7, cover=-19.7, bolt=-44.6)
+EXPLODE = dict(ring=84, display=50, carrier=31.8, can=0, insert=-12.7, cover=-19.7, bolt=-44.6)
 NR = None
+DISPLAY_NPZ = None
+POD_NPZ = None
+FROM_STEP = set()
 
 
 def load_parts(stl_dir, boss_deg):
     R = rot_z(boss_deg)
     ring = trimesh.load(stl_dir / 'ring.stl')
     ring.apply_transform(trimesh.transformations.rotation_matrix(math.pi, [1, 0, 0]))
-    can = trimesh.load(stl_dir / 'can.stl'); can.apply_transform(tr(-29 - 1.5))
-    cover = trimesh.load(stl_dir / 'cover.stl'); cover.apply_transform(tr(-12 - 30.5))
+    can = trimesh.load(stl_dir / 'can.stl')
+    cover = trimesh.load(stl_dir / 'cover.stl')
+    if POD_NPZ:
+        # Keith's pod STEP (2026-12-10): can and rear cover, exact surfaces, no
+        # modelled threads. Its axis runs the other way: flip, then sit each
+        # part where its STL sat (fitted to the STLs: mean distance ~0.3 mm).
+        d = np.load(POD_NPZ, allow_pickle=True)
+        vs = sorted((k for k in d.files if k.startswith('v')), key=lambda k: int(k[1:]))
+        for nm, k in zip(d['names'], vs):
+            m = trimesh.Trimesh(d[k], d['f' + k[1:]], process=False)
+            m.merge_vertices()
+            m.apply_transform(trimesh.transformations.rotation_matrix(math.pi, [1, 0, 0]))
+            m.apply_translation([0, 0, -m.bounds[0, 2]])
+            if 'Can' in str(nm):
+                can = m; FROM_STEP.add('can')
+            elif 'Cover' in str(nm):
+                cover = m; FROM_STEP.add('cover')
+    can.apply_transform(tr(-29 - 1.5))
+    cover.apply_transform(tr(-12 - 30.5))
     for m in (ring, can, cover):
         m.apply_transform(R)
     g = trimesh.load(GLB)
     display, carrier = [], []
+    if DISPLAY_NPZ:
+        # Waveshare's STEP (Keith, 2026-12-10): panel front at +y, header pins towards +z.
+        d = np.load(DISPLAY_NPZ, allow_pickle=True)
+        vs = sorted(k for k in d.files if k.startswith('v'))
+        m = trimesh.util.concatenate([trimesh.Trimesh(d[k], d['f' + k[1:]], process=False) for k in vs])
+        m.merge_vertices()
+        m.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        m.apply_transform(tr(-2.77 - 1.5))
+        m.apply_transform(R)
+        display.append(m)
     for n in g.graph.nodes_geometry:
-        if not n.startswith(('carrier', 'display')):
+        if not n.startswith(('carrier', 'display')) or (DISPLAY_NPZ and n.startswith('display')):
             continue
         T, gn = g.graph[n]
         m = g.geometry[gn].copy()
@@ -424,10 +455,55 @@ def load_parts(stl_dir, boss_deg):
                 **fasteners)
 
 
+def kind(n):
+    return n.split('_')[0]
+
+
+def mouth_clip(can_pod, can_view, M, fr, ax):
+    """Where the boards inside the can may show: outside the can's outline, or
+    inside the bore swept forward along the axis (looking into the mouth, or
+    once they are out in front of it). SVG path, even-odd."""
+    from shapely.geometry import Polygon, box
+    from shapely.ops import unary_union
+    zb = zbuffer([can_view], fr)
+    mask = np.isfinite(zb).astype(np.uint8) * 255
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    cs, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    c = max(cs, key=cv2.contourArea)[:, 0, :]
+    x, y = fr.mm(c[:, 0] + 0.5, c[:, 1] + 0.5)
+    can = Polygon(np.stack([x, -y], 1)).buffer(0)
+    zf = float(can_pod.vertices[:, 2].max())
+    t = np.linspace(0, 2 * math.pi, 180, endpoint=False)
+    ring = np.stack([24.5 * np.cos(t), 24.5 * np.sin(t), np.full_like(t, zf)], 1)
+    e = trimesh.transform_points(ring, M)[:, :2] * [1, -1]
+    a2 = np.array([ax[0], -ax[1]])
+    sweep = Polygon(np.vstack([e, e + a2 * 200])).convex_hull
+    x0, y0, x1, y1 = can.bounds
+    vis = box(x0 - 300, y0 - 300, x1 + 300, y1 + 300).difference(can).union(sweep.intersection(can))
+    polys = list(vis.geoms) if hasattr(vis, 'geoms') else [vis]
+    d = []
+    for p in polys:
+        for r in [p.exterior, *p.interiors]:
+            q = np.asarray(r.coords)[:-1]
+            d.append('M' + ' '.join(f'{u:.2f} {v:.2f}' for u, v in rdp(q, 0.02)) + 'Z')
+    return ''.join(d)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--stl-dir', type=Path, required=True)
+    ap.add_argument('--pod-npz', type=Path, default=None,
+                    help="the pod's STEP as meshes (step2meshes.py <stp> <npz> 0.01 0.04)")
+    ap.add_argument('--display-npz', type=Path, default=None,
+                    help="the display's STEP as meshes (carrier-assembly/step2meshes.py)")
+    ap.add_argument('--carrier-glb', type=Path, default=None,
+                    help='carrier + display mesh (git show 2617224^:public/pcb/carrier-assembly.glb)')
     a = ap.parse_args()
+    global GLB, DISPLAY_NPZ, POD_NPZ
+    DISPLAY_NPZ = a.display_npz
+    POD_NPZ = a.pod_npz
+    if a.carrier_glb:
+        GLB = a.carrier_glb
     M, v = view_matrix()
     # Put one boss in the cut plane, on the side that is up on the sheet.
     nr = np.array([v[0], v[1], 0]); nr /= np.linalg.norm(nr)
@@ -439,31 +515,31 @@ def main():
     NR = nr
     parts = load_parts(a.stl_dir, boss_deg)
 
-    # Half section: shells lose the half facing the viewer.
+    # Whole parts, no section (Keith, 2026-12-10). Each part hides its own
+    # back lines; between parts, painter's order does the rest.
+    TARGET = dict(ring=180000, can=220000, cover=160000, display=220000, carrier=140000)
     cut = {}
-    for n in ('ring', 'can', 'cover'):
-        m = parts[n]
-        sec = m.section(plane_origin=[0, 0, 0], plane_normal=nr)
-        loops = [ (M[:3, :3] @ e.T).T for e in sec.discrete ] if sec is not None else []
-        kept = project(slice_keep(m, -nr), M)
-        cut[n] = (crease_tree(kept), decimate(kept, 80000 if n != 'cover' else 60000), loops)
     for n in parts:
-        if n not in cut:
-            full = project(parts[n], M)
-            cut[n] = (None, decimate(full, 16000), [])
-
+        full = project(parts[n], M)
+        k = kind(n)
+        if n in FROM_STEP:   # exact surfaces: no decimation, so no noise to filter
+            cut[n] = (None, full, [])
+            continue
+        creases = crease_tree(full) if k in TARGET else None
+        cut[n] = (creases, decimate(full, TARGET.get(k, 20000)), [])
     allv = np.vstack([c[1].vertices for c in cut.values()])
     fr = Frame(allv[:, 0].min() - 3, allv[:, 1].min() - 3, allv[:, 0].max() + 3, allv[:, 1].max() + 3)
     out = {'parts': {}}
     for n, (creases, m, loops) in cut.items():
         zb = zbuffer([m], fr)
-        lines = chain(visible_pieces(edges_of(m, creases), zb, fr), min_line=1.8 if creases is not None else None)
+        shell = kind(n) in ('ring', 'can', 'cover')
+        lines = chain(visible_pieces(edges_of(m, creases), zb, fr, k=5 if shell else 3, eps=0.3 if shell else None), min_line=2.5 if kind(n) in ('ring', 'can', 'cover') else None)
         ys = m.vertices[:, 1]
         top = m.vertices[np.argmax(ys)]
         bot = m.vertices[np.argmin(ys)]
         out['parts'][n] = dict(
             lines=lines_path(lines),
-            fill=fill_path([m], fr, holes=False),
+            fill=fill_path([m], fr, holes=(n == 'ring')),  # the bezel is open: see the screen through it
             section=poly_path([l[:, :2] for l in loops]),
             top=[round(float(top[0]), 2), round(float(-top[1]), 2)],
             bot=[round(float(bot[0]), 2), round(float(-bot[1]), 2)],
@@ -472,6 +548,7 @@ def main():
         )
         print(n, {k: len(v) for k, v in out['parts'][n].items() if isinstance(v, str)})
     ax = M[:3, :3] @ np.array([0, 0, 1.0])
+    out['clip'] = mouth_clip(parts['can'], cut['can'][1], M, fr, ax)
     out['axis'] = [round(float(ax[0]), 4), round(float(-ax[1]), 4)]  # SVG direction of +1 mm towards the front
     out['explode'] = EXPLODE
     b = M[:3, :3] @ np.array([BOSS_R * t[0], BOSS_R * t[1], 0])

@@ -69,27 +69,35 @@ real physical order, which is what licenses drawing them as a stack.
   the build sandbox). Engine data is the simulator's — say so, as the caption
   does.
 - **Bench video (Keith, 2026-12-09)** (`GaugeVideo.astro`, first visual in
-  the gauge build): his clip of the gauge in the printed v16 pod on the
+  the gauge build): his clip of the gauge in the printed pod on the
   bench, cycling screens. Re-encoded to `public/gauge/bench.mp4` (606x720,
   H.264 CRF 27, no audio: it was room noise, 2.4 MB); poster
   `src/assets/gauge/bench-poster.jpg` (the 17:10 clock frame). No JS,
   `preload="none"`: nothing but the poster loads until play. Caption says
   bench supply and simulated engine figures.
-- **Gauge pod blueprint (Keith, 2026-12-09; isometric at his request)**
-  (`PodBlueprint.astro`, in the gauge build after the screens): his pod v16
-  as an exploded **isometric half section** on a blueprint sheet (`--bp-*`
-  tokens): the near half of ring, can and cover cut away and hatched; boards
-  and fasteners (3D-modelled M3 x 10 bolts, 5.7 mm inserts) whole. Generated,
-  never edit by hand: `scripts/pod-blueprint/make.py --stl-dir <dir with
-  ring.stl, can.stl, cover.stl>` (view in THETA/PHI/AXIS_ANGLE; z-buffer
-  hidden lines per part; edges from the decimated mesh confirmed against
-  full-res creases; needs shapely, rtree, fast_simplification) writes
-  `parts.json`; `emit.py` writes the component. Parts slide along the axis
-  (`--tx/--ty`, staggered transitions in global.css). Painter's order is back
-  to front along the axis; the section-plane bolt and insert switch order as
-  they clear (script in the component, timed to the CSS delays); fasteners in
-  the cut-away half show only while apart. On first view a scan line prints
-  the sheet, then it comes apart once by itself.
+- **Gauge pod blueprint (Keith, 2026-12-09; isometric at his request; whole parts
+  and finer lines since 2026-12-10, no cutaways)** (`PodBlueprint.astro`, in the
+  gauge build after the screens): his pod as an exploded isometric view on a
+  blueprint sheet (`--bp-*` tokens). Can and cover come from his STEP (exact
+  surfaces, not decimated); the ring is still the STL until he sends its STEP. Every part whole; fasteners are modelled
+  (M3 x 10 bolts, 5 mm inserts); the display is **Waveshare's STEP** (Keith sent
+  it 2026-12-10). Generated, never edit by hand:
+  `scripts/carrier-assembly/step2meshes.py <display .stp> display.npz`, then
+  `step2meshes.py gauge-pod-v2.step pod.npz 0.01 0.04` (Keith's pod STEP, 2026-12-10:
+  can and rear cover only, no ring; cosmetic threads), then
+  `scripts/pod-blueprint/make.py --stl-dir <dir with ring.stl, can.stl,
+  cover.stl> --pod-npz pod.npz --display-npz display.npz --carrier-glb <old carrier mesh: git show
+  2617224^:public/pcb/carrier-assembly.glb>` (view in THETA/PHI/AXIS_ANGLE;
+  z-buffer hidden lines per part at 24 px/mm; edges from the decimated mesh
+  confirmed against full-res creases; paths to 0.01 mm; ~2.5 min) writes
+  `parts.json`; `emit.py` writes the component. One painter's order, back to front
+  along the axis, holds assembled and apart. The ring's fill keeps its opening so
+  the screen shows through it. The display and carrier are clipped (`#bp-mouth`)
+  to outside the can's outline plus the bore swept forward along the axis, so they
+  slide out of the can's mouth. Parts slide along the axis (`--tx/--ty`, staggered
+  transitions in global.css). On first view a scan line prints the sheet, then it
+  comes apart once by itself. The finer paths put the page at ~108 KB gzipped
+  (was ~60 KB).
 - **Pod blueprint hotspots (Keith, 2026-12-09):** the screen and the carrier
   board glow on hover/focus (`.bp-target`, keyboard reachable). The screen
   opens a card with Keith's reasons for the display. Selecting the carrier
@@ -265,9 +273,9 @@ real physical order, which is what licenses drawing them as a stack.
   status. The daughterboard is the gauge carrier board below. Screen renders on the site come from
   `docs/screens/` in that repo. **Shell (Keith, 2026-12-08/09):** a
   3D-printed pod housing the screen, carrier board, a speaker and its
-  connector, sized to fit a 52 mm gauge pod (the gauge's Body layer). v16 is
-  printed and holds the display (his bench video, 2026-12-09); not yet in the
-  car.
+  connector, sized to fit a 52 mm gauge pod (the gauge's Body layer). The pod was
+  printed on 2026-12-09 and holds the display (his bench video that day); not
+  yet in the car.
 - **Gauge carrier board** — Keith's first PCB (Keith, 2026-12-08). 46 mm round,
   4-layer, fits behind the gauge on its three brass standoffs. Version 1 did
   everything he designed it to do with **no bodge wires or rework** (Keith,
@@ -287,21 +295,25 @@ real physical order, which is what licenses drawing them as a stack.
   confirmed (2026-12-08) R4 is the 0 Ω termination link and the optocoupler
   input is the **dash dimmer**. The still is his photo of the assembled v1
   board in its PCBWay panel (`src/assets/pcb/photo.jpg`).
-  **Pod v16 (Keith's CAD, 2026-12-09):** ring Ø59 with an internal thread
+  **Pod (Keith's CAD, 2026-12-09; files named v16, but Keith designed it all in Fusion before printing once: never say "16 versions" or "version 16"):** ring Ø59 with an internal thread
   that screws onto the can's front thread and retains the screen; can Ø51.8
   (fits a 52 mm pod), 49 mm bore, three bosses at the back on a 21.5 mm radius
   with Ø4.0 holes 6.5 mm deep for M3 heat-set inserts; cover bolted on with
   three M3 bolts (Ø6.2 counterbore, Ø3.4 clearance, floor 4.1 mm from the
-  mating face). Assembled depth 42.5 mm. **Assumed, not confirmed:** insert
-  length 5.7 mm and bolts M3 x 10 socket head (the drawing shows those; the
+  mating face). Assembled depth 42.5 mm. Inserts are 5 mm long (Keith, 2026-12-10). **Assumed, not confirmed:**
+  bolts M3 x 10 socket head (the drawing shows those; the
   page text says only "M3"). Where the boards sit inside the can is
   approximate, and the caption says so.
-  **Why this display (Keith, 2026-12-09):** AMOLED for true blacks at night;
+  **The idea (Keith, 2026-12-10), early October 2026:** watching a YouTuber replace
+  his whole WRX cluster with off-the-shelf modules (buck converter, fuse, CAN
+  transceiver), which Keith found bulky and fiddly: it could all be SMD parts on
+  one board, and he knew no PCB design. Plus a dead gauge in his cluster (the
+  coolant gauge, far right of the Legacy's cluster), and one gauge that shows many kinds of information in the same space; the car has three 52 mm gauges, each showing something different. **Why this display (Keith, 2026-12-09/10):** AMOLED for true blacks, so it disappears into the dash and looks almost OEM;
   about 48 mm across, the best fit for a 52 mm pod; QSPI interface; Wi-Fi and
-  BLE on the ESP32-S3. **Open question:** the Gerber job file (Fusion,
-  2026-10-18) and the STEP both show **2 copper layers**, while Keith said
-  4-layer and the site says so. Asked him on 2026-12-09; do not change it
-  until he answers.
+  BLE on the ESP32-S3. **Four layers, confirmed by Keith (2026-12-10)**, although the Gerber job file
+  and the STEP export show two copper layers; the site says four. The buck is the
+  **LMR16010** (Keith, 2026-12-10); the STEP's `VREG_LM5017MR` is only the 3D
+  model's name.
   **Version 2 in the works (Keith, 2026-12-08):** K-line and OBD-II (the most
   widespread target) alongside CAN, 24 V truck support, six analog inputs,
   likely six layers.

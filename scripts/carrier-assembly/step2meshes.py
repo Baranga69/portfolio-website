@@ -16,6 +16,9 @@ from OCP.TopoDS import TopoDS
 from OCP.IFSelect import IFSelect_RetDone
 
 path, out = sys.argv[1], sys.argv[2]
+# optional: linear and angular deflection (mm, rad); finer for line drawings
+LIN = float(sys.argv[3]) if len(sys.argv) > 3 else 0.05
+ANG = float(sys.argv[4]) if len(sys.argv) > 4 else 0.3
 doc = TDocStd_Document(TCollection_ExtendedString("doc"))
 r = STEPCAFControl_Reader(); r.SetNameMode(True)
 assert r.ReadFile(path) == IFSelect_RetDone
@@ -27,7 +30,7 @@ def name(lab):
     return n.Get().ToExtString() if lab.FindAttribute(TDataStd_Name.GetID_s(), n) else '?'
 
 def mesh(shape):
-    BRepMesh_IncrementalMesh(shape, 0.05, False, 0.3, True)
+    BRepMesh_IncrementalMesh(shape, LIN, False, ANG, True)
     V, F = [], []
     ex = TopExp_Explorer(shape, TopAbs_FACE)
     while ex.More():
