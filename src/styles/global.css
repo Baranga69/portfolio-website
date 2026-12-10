@@ -467,8 +467,8 @@ a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
   background-size: 22px 22px;
 }
 .pod__svg { display: block; width: 100%; height: auto; max-height: min(78vh, 42rem); font-family: var(--sans); }
-.bp-line { fill: none; stroke: var(--bp-line); stroke-width: 0.22; stroke-linecap: round; stroke-linejoin: round; }
-.bp-bought .bp-line, .bp-line.bp-bought { stroke: var(--bp-faint); }
+.bp-line { fill: none; stroke: var(--bp-line); stroke-width: 0.16; stroke-linecap: round; stroke-linejoin: round; }
+.bp-bought .bp-line, .bp-line.bp-bought { stroke: var(--bp-faint); stroke-width: 0.13; }
 .bp-fill { fill: var(--bp-ground); }
 .bp-thin { fill: none; stroke: var(--bp-faint); stroke-width: 0.12; }
 .bp-hidden { fill: none; stroke: var(--bp-faint); stroke-width: 0.12; stroke-dasharray: 0.6 0.4; }

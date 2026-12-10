@@ -75,22 +75,26 @@ real physical order, which is what licenses drawing them as a stack.
   `src/assets/gauge/bench-poster.jpg` (the 17:10 clock frame). No JS,
   `preload="none"`: nothing but the poster loads until play. Caption says
   bench supply and simulated engine figures.
-- **Gauge pod blueprint (Keith, 2026-12-09; isometric at his request)**
-  (`PodBlueprint.astro`, in the gauge build after the screens): his pod
-  as an exploded **isometric half section** on a blueprint sheet (`--bp-*`
-  tokens): the near half of ring, can and cover cut away and hatched; boards
-  and fasteners (3D-modelled M3 x 10 bolts, 5 mm inserts) whole. make.py also needs
-  `--carrier-glb` (the old carrier+display mesh: `git show 2617224^:public/pcb/carrier-assembly.glb`). Generated,
-  never edit by hand: `scripts/pod-blueprint/make.py --stl-dir <dir with
-  ring.stl, can.stl, cover.stl>` (view in THETA/PHI/AXIS_ANGLE; z-buffer
-  hidden lines per part; edges from the decimated mesh confirmed against
-  full-res creases; needs shapely, rtree, fast_simplification) writes
-  `parts.json`; `emit.py` writes the component. Parts slide along the axis
-  (`--tx/--ty`, staggered transitions in global.css). Painter's order is back
-  to front along the axis; the section-plane bolt and insert switch order as
-  they clear (script in the component, timed to the CSS delays); fasteners in
-  the cut-away half show only while apart. On first view a scan line prints
-  the sheet, then it comes apart once by itself.
+- **Gauge pod blueprint (Keith, 2026-12-09; isometric at his request; whole parts
+  and finer lines since 2026-12-10, no cutaways)** (`PodBlueprint.astro`, in the
+  gauge build after the screens): his pod as an exploded isometric view on a
+  blueprint sheet (`--bp-*` tokens). Every part whole; fasteners are modelled
+  (M3 x 10 bolts, 5 mm inserts); the display is **Waveshare's STEP** (Keith sent
+  it 2026-12-10). Generated, never edit by hand:
+  `scripts/carrier-assembly/step2meshes.py <display .stp> display.npz`, then
+  `scripts/pod-blueprint/make.py --stl-dir <dir with ring.stl, can.stl,
+  cover.stl> --display-npz display.npz --carrier-glb <old carrier mesh: git show
+  2617224^:public/pcb/carrier-assembly.glb>` (view in THETA/PHI/AXIS_ANGLE;
+  z-buffer hidden lines per part at 24 px/mm; edges from the decimated mesh
+  confirmed against full-res creases; paths to 0.01 mm; ~2.5 min) writes
+  `parts.json`; `emit.py` writes the component. One painter's order, back to front
+  along the axis, holds assembled and apart. The ring's fill keeps its opening so
+  the screen shows through it. The display and carrier are clipped (`#bp-mouth`)
+  to outside the can's outline plus the bore swept forward along the axis, so they
+  slide out of the can's mouth. Parts slide along the axis (`--tx/--ty`, staggered
+  transitions in global.css). On first view a scan line prints the sheet, then it
+  comes apart once by itself. The finer paths put the page at ~108 KB gzipped
+  (was ~60 KB).
 - **Pod blueprint hotspots (Keith, 2026-12-09):** the screen and the carrier
   board glow on hover/focus (`.bp-target`, keyboard reachable). The screen
   opens a card with Keith's reasons for the display. Selecting the carrier
