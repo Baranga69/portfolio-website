@@ -69,14 +69,14 @@ real physical order, which is what licenses drawing them as a stack.
   the build sandbox). Engine data is the simulator's — say so, as the caption
   does.
 - **Bench video (Keith, 2026-12-09)** (`GaugeVideo.astro`, first visual in
-  the gauge build): his clip of the gauge in the printed v16 pod on the
+  the gauge build): his clip of the gauge in the printed pod on the
   bench, cycling screens. Re-encoded to `public/gauge/bench.mp4` (606x720,
   H.264 CRF 27, no audio: it was room noise, 2.4 MB); poster
   `src/assets/gauge/bench-poster.jpg` (the 17:10 clock frame). No JS,
   `preload="none"`: nothing but the poster loads until play. Caption says
   bench supply and simulated engine figures.
 - **Gauge pod blueprint (Keith, 2026-12-09; isometric at his request)**
-  (`PodBlueprint.astro`, in the gauge build after the screens): his pod v16
+  (`PodBlueprint.astro`, in the gauge build after the screens): his pod
   as an exploded **isometric half section** on a blueprint sheet (`--bp-*`
   tokens): the near half of ring, can and cover cut away and hatched; boards
   and fasteners (3D-modelled M3 x 10 bolts, 5.7 mm inserts) whole. Generated,
@@ -265,7 +265,7 @@ real physical order, which is what licenses drawing them as a stack.
   status. The daughterboard is the gauge carrier board below. Screen renders on the site come from
   `docs/screens/` in that repo. **Shell (Keith, 2026-12-08/09):** a
   3D-printed pod housing the screen, carrier board, a speaker and its
-  connector, sized to fit a 52 mm gauge pod (the gauge's Body layer). v16 is
+  connector, sized to fit a 52 mm gauge pod (the gauge's Body layer). The pod is
   printed and holds the display (his bench video, 2026-12-09); not yet in the
   car.
 - **Gauge carrier board** — Keith's first PCB (Keith, 2026-12-08). 46 mm round,
@@ -287,7 +287,7 @@ real physical order, which is what licenses drawing them as a stack.
   confirmed (2026-12-08) R4 is the 0 Ω termination link and the optocoupler
   input is the **dash dimmer**. The still is his photo of the assembled v1
   board in its PCBWay panel (`src/assets/pcb/photo.jpg`).
-  **Pod v16 (Keith's CAD, 2026-12-09):** ring Ø59 with an internal thread
+  **Pod (Keith's CAD, 2026-12-09; files named v16, but Keith designed it all in Fusion before printing once: never say "16 versions" or "version 16"):** ring Ø59 with an internal thread
   that screws onto the can's front thread and retains the screen; can Ø51.8
   (fits a 52 mm pod), 49 mm bore, three bosses at the back on a 21.5 mm radius
   with Ø4.0 holes 6.5 mm deep for M3 heat-set inserts; cover bolted on with
