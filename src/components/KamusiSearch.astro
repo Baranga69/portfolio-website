@@ -1,0 +1,63 @@
+---
+/* How Kamusi answers a search, from routers/public.py, normalize.py and
+   deps.py in Baranga69/Kamusi-2.0, read 2026-12-17. The public API reads;
+   the admin API is a separate router behind an API key and is the only way
+   to change data. Shares the .flow styles. */
+---
+
+<figure class="flow">
+  <svg viewBox="0 0 520 330" role="img" aria-labelledby="ks-title ks-desc">
+    <title id="ks-title">How a search is answered</title>
+    <desc id="ks-desc">The app sends what was typed to the public API. The API normalises it for Swahili, so ng’ombe typed with a curly or a straight apostrophe, in any case, is the same search. It searches only the search index, ranking exact matches first, then words that start with the query, then words that contain it, then by popularity. The entry comes back with its published senses only; a Swahili definition drafted by a model appears only once an editor has approved or edited it, and English is the fallback. Separately, the admin panel talks to admin routes that need an API key; they are the only way to change the data.</desc>
+
+    <rect class="flow__phone" x="16" y="16" width="488" height="214" rx="14"/>
+    <text class="flow__zone" x="32" y="36">Public API: reads only</text>
+
+    <rect class="flow__box" x="36" y="50" width="130" height="62" rx="8"/>
+    <text class="flow__label" x="50" y="72">You type</text>
+    <text class="flow__small" x="50" y="88">ng’ombe, Ng'ombe</text>
+    <text class="flow__small" x="50" y="101">or NG’OMBE</text>
+
+    <rect class="flow__box" x="195" y="50" width="130" height="62" rx="8"/>
+    <text class="flow__label" x="209" y="72">Normalise</text>
+    <text class="flow__small" x="209" y="88">all three become</text>
+    <text class="flow__small" x="209" y="101">the same search</text>
+
+    <rect class="flow__box flow__box--data" x="354" y="50" width="130" height="62" rx="8"/>
+    <text class="flow__label" x="368" y="72">Search index</text>
+    <text class="flow__small" x="368" y="88">exact, then prefix,</text>
+    <text class="flow__small" x="368" y="101">then contains</text>
+
+    <rect class="flow__box flow__box--data" x="195" y="146" width="289" height="62" rx="8"/>
+    <text class="flow__label" x="209" y="168">Rules on the server</text>
+    <text class="flow__small" x="209" y="184">published senses only; AI Swahili only once approved</text>
+    <text class="flow__small" x="209" y="197">or edited; English when there is no Swahili yet</text>
+
+    <rect class="flow__box" x="36" y="146" width="130" height="62" rx="8"/>
+    <text class="flow__label" x="50" y="168">The entry</text>
+    <text class="flow__small" x="50" y="184">senses, definitions,</text>
+    <text class="flow__small" x="50" y="197">examples</text>
+
+    <path class="flow__arrow" d="M166 81 H193" marker-end="url(#ks-head)"/>
+    <path class="flow__arrow" d="M325 81 H352" marker-end="url(#ks-head)"/>
+    <path class="flow__arrow" d="M419 112 V144" marker-end="url(#ks-head)"/>
+    <path class="flow__arrow" d="M195 177 H168" marker-end="url(#ks-head)"/>
+
+    <rect class="flow__edge" x="16" y="248" width="488" height="66" rx="14" fill="none"/>
+    <text class="flow__zone" x="32" y="268">Admin API: a separate router, every route needs a key</text>
+    <rect class="flow__box flow__box--cloud" x="36" y="278" width="448" height="26" rx="6"/>
+    <text class="flow__small" x="50" y="295">Next.js admin panel: review, publish, and edit entries, senses, sources and licences</text>
+
+    <defs>
+      <marker id="ks-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 L8 4 L0 8 Z" class="flow__head"/>
+      </marker>
+    </defs>
+
+    <circle class="flow__dot" r="4.5">
+      <animateMotion dur="5s" repeatCount="indefinite" rotate="0"
+        path="M101 81 H419 V177 H101"/>
+    </circle>
+  </svg>
+  <figcaption>The app holds no rules of its own: what it may show is decided on the server, so a draft cannot slip through a screen that forgot to check.</figcaption>
+</figure>

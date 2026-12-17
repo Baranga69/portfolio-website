@@ -123,6 +123,17 @@ real physical order, which is what licenses drawing them as a stack.
   under-15 s onboarding span), `TappiCategories.astro` (filing a payment makes
   a rule and sends one vote; crowd consensus becomes the default for new
   users), then the assistant diagram.
+- **Kamusi diagrams (Keith asked, 2026-12-17)** (`KamusiPipeline.astro`: dump ->
+  wiktextract/contract JSONL and offline AI drafts -> PostgreSQL drafts -> review ->
+  publish -> search index -> app; `KamusiSearch.astro`: normalise -> search index
+  ranked exact/prefix/contains -> server-side visibility rules -> entry; admin API
+  behind a key). Every claim read from the repo on 2026-12-17: the loader never
+  writes `search_entry` (only `publish_lexeme` does) and skips entries without a
+  source; `normalize_sw` maps ng’ombe / Ng'ombe / NG’OMBE to one key but turns a
+  dash into a space (so do not claim "ki-tabu" = "kitabu"); AI drafts were
+  gpt-4o-mini at temperature 0.2 via `tools/ai_defs`; reject needs a reason.
+  Note: `/lexemes/{id}?include_drafts=true` is an open dev flag on the public API;
+  do not claim drafts are unreachable, only that they cannot reach the app by accident.
 - **Tappi assistant diagram** (`TappiFlow.astro`): question + tool list go to
   DeepSeek, only a tool name comes back, the tool runs on SQLite on the phone,
   the chart is drawn; a purple dot follows the path (SMIL, hidden under
