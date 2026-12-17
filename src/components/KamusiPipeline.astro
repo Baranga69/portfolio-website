@@ -1,0 +1,82 @@
+---
+/* How a word gets into Kamusi, from the code in Baranga69/Kamusi-2.0
+   (tools/ingest/wiktionary, tools/ai_defs, routers/admin_review.py,
+   services/publish.py), read 2026-12-17. Offline work never runs in the live
+   API; everything lands in PostgreSQL as a draft, and only publishing writes
+   the search index the app reads. Shares the .flow styles with the Tappi
+   diagrams. A purple dot follows a word from the dump to the app (SMIL,
+   hidden under reduced motion). */
+---
+
+<figure class="flow">
+  <svg viewBox="0 0 520 440" role="img" aria-labelledby="kp-title kp-desc">
+    <title id="kp-title">How a word gets into Kamusi</title>
+    <desc id="kp-desc">Offline, an English Wiktionary dump of about 83,000 Swahili-tagged lines is extracted with wiktextract and cleaned into a contract format, and a model drafts Swahili definitions from the English ones. Both load into one PostgreSQL database as drafts, about 3,800 entries with their source and licence recorded and about 500 AI definitions marked unreviewed. An editor approves, edits or rejects each one in the admin panel, behind an API key; a rejection needs a reason. Publishing marks the entry published and writes it into the search index, which is the only thing the app searches.</desc>
+
+    <rect class="flow__edge" x="16" y="16" width="488" height="118" rx="14" fill="none"/>
+    <text class="flow__zone" x="32" y="36">Offline, never inside the live API</text>
+
+    <rect class="flow__box" x="36" y="50" width="140" height="62" rx="8"/>
+    <text class="flow__label" x="50" y="72">Wiktionary</text>
+    <text class="flow__small" x="50" y="88">English dump, about</text>
+    <text class="flow__small" x="50" y="101">83,000 Swahili lines</text>
+
+    <rect class="flow__box" x="190" y="50" width="140" height="62" rx="8"/>
+    <text class="flow__label" x="204" y="72">Extract and clean</text>
+    <text class="flow__small" x="204" y="88">wiktextract, then a</text>
+    <text class="flow__small" x="204" y="101">fixed JSONL contract</text>
+
+    <rect class="flow__box flow__box--cloud" x="344" y="50" width="140" height="62" rx="8"/>
+    <text class="flow__label" x="358" y="72">AI drafts</text>
+    <text class="flow__small" x="358" y="88">Swahili from English,</text>
+    <text class="flow__small" x="358" y="101">failures logged apart</text>
+
+    <rect class="flow__phone" x="16" y="152" width="488" height="208" rx="14"/>
+    <text class="flow__zone" x="32" y="172">On the server: FastAPI and one PostgreSQL database</text>
+
+    <rect class="flow__box flow__box--data" x="36" y="184" width="448" height="50" rx="8"/>
+    <text class="flow__label" x="50" y="205">Everything arrives as a draft</text>
+    <text class="flow__small" x="50" y="222">about 3,800 entries, source and licence kept; about 500 AI definitions unreviewed</text>
+
+    <rect class="flow__box" x="36" y="262" width="140" height="62" rx="8"/>
+    <text class="flow__label" x="50" y="284">Review</text>
+    <text class="flow__small" x="50" y="300">approve, edit or reject</text>
+    <text class="flow__small" x="50" y="313">in the admin panel</text>
+
+    <rect class="flow__box" x="190" y="262" width="140" height="62" rx="8"/>
+    <text class="flow__label" x="204" y="284">Publish</text>
+    <text class="flow__small" x="204" y="300">entry and its senses</text>
+    <text class="flow__small" x="204" y="313">marked published</text>
+
+    <rect class="flow__box flow__box--data" x="344" y="262" width="140" height="62" rx="8"/>
+    <text class="flow__label" x="358" y="284">Search index</text>
+    <text class="flow__small" x="358" y="300">written only here,</text>
+    <text class="flow__small" x="358" y="313">on publish</text>
+
+    <text class="flow__note" x="36" y="344">rejected: never shown, the reason is kept</text>
+
+    <rect class="flow__box" x="344" y="378" width="140" height="46" rx="8"/>
+    <text class="flow__label" x="358" y="398">Flutter app</text>
+    <text class="flow__small" x="358" y="413">reads, never writes</text>
+
+    <path class="flow__arrow" d="M176 81 H188" marker-end="url(#kp-head)"/>
+    <path class="flow__arrow" d="M260 112 V182" marker-end="url(#kp-head)"/>
+    <path class="flow__arrow" d="M414 112 V182" marker-end="url(#kp-head)"/>
+    <path class="flow__arrow" d="M106 234 V260" marker-end="url(#kp-head)"/>
+    <path class="flow__arrow" d="M176 293 H188" marker-end="url(#kp-head)"/>
+    <path class="flow__arrow" d="M330 293 H342" marker-end="url(#kp-head)"/>
+    <path class="flow__arrow" d="M414 324 V376" marker-end="url(#kp-head)"/>
+
+    <defs>
+      <marker id="kp-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 L8 4 L0 8 Z" class="flow__head"/>
+      </marker>
+    </defs>
+
+    <circle class="flow__dot" r="4.5">
+      <animateMotion dur="7s" repeatCount="indefinite" rotate="0"
+        path="M106 81 H260 V209 H106 V293 H414 V400"/>
+    </circle>
+  </svg>
+  <figcaption>The model drafts and a person decides. Nothing is generated live, so the app never waits on a model and never shows an unchecked definition.</figcaption>
+</figure>

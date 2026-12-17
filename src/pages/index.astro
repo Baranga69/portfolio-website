@@ -10,6 +10,8 @@ import PodBlueprint from '../components/PodBlueprint.astro';
 import GaugeVideo from '../components/GaugeVideo.astro';
 import TappiIngest from '../components/TappiIngest.astro';
 import TappiCategories from '../components/TappiCategories.astro';
+import KamusiPipeline from '../components/KamusiPipeline.astro';
+import KamusiSearch from '../components/KamusiSearch.astro';
 import { layers } from '../data/layers';
 import BenchSketch from '../components/BenchSketch.astro';
 
@@ -111,14 +113,15 @@ const projects = [
     href: 'https://github.com/Baranga69/Kamusi-2.0',
     hrefLabel: 'Repository on GitHub',
     status: 'in progress',
+    drawing: 'kamusi',
     summary:
-      'A Swahili-first dictionary. An English speaker has a good dictionary in every app store; a Swahili speaker does not have one that is everywhere.',
+      'A Swahili-first dictionary, built full stack. An English speaker has a good dictionary in every app store; a Swahili speaker does not have one that is everywhere. Most of the work is the data: getting words in, checking them, and making sure only checked words reach the app.',
     layers: {
-      app: 'A Flutter app for reading, and a Next.js admin panel where definitions are reviewed before anyone sees them. The app only reads; it never changes the data.',
-      link: 'FastAPI in front of a single PostgreSQL database, with the public and admin APIs kept apart. Visibility is decided on the server, so a draft cannot reach the app by accident.',
+      app: 'A Flutter app for reading: search, entries with senses and examples, a word of the day, and favourites and recent searches kept on the phone. It only reads. Beside it, a Next.js admin panel where an editor approves, edits or rejects each AI-drafted definition, singly or in bulk; a rejection needs a reason, and the reason is kept.',
+      link: 'FastAPI with SQLAlchemy over a single PostgreSQL database, schema changes as Alembic migrations. The public and admin APIs are separate routers, and every admin route needs a key. Search runs against its own index, filled only when an entry is published, with Swahili-aware matching (ng’ombe with a curly or a straight apostrophe is the same search) ranked exact, then prefix, then contains. What the app may show is decided on the server, so a draft cannot reach it by accident.',
     },
-    note: 'About 3,800 headwords came in from Wiktionary. Around 500 Swahili definitions were drafted by a model offline, and none of them is public until a person approves it.',
-    stack: ['Flutter', 'FastAPI', 'PostgreSQL', 'SQLAlchemy', 'Next.js', 'wiktextract'],
+    note: 'About 3,800 headwords came in from Wiktionary through wiktextract, each with its source and licence recorded. Around 500 Swahili definitions were drafted offline by gpt-4o-mini from the English ones, and none of them is public until a person approves it.',
+    stack: ['Flutter', 'FastAPI', 'PostgreSQL', 'SQLAlchemy', 'Alembic', 'Next.js', 'pytest', 'wiktextract'],
   },
   {
     id: 'parts',
@@ -246,6 +249,7 @@ const roles = [
           {p.drawing === 'robot' && <RobotRenders />}
           {p.drawing === 'pcb' && <PcbBoard />}
           {p.drawing === 'tappi' && <><TappiIngest /><TappiCategories /><TappiFlow /></>}
+          {p.drawing === 'kamusi' && <><KamusiPipeline /><KamusiSearch /></>}
         </Project>
       ))}
     </section>
